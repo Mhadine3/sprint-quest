@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprint Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game with the polish of a pro tool
+   IDEA a Jira project: missions are epics, each question is a ticket that moves to Done when you master it
+   PICTURE the live board of tickets; in play, the ticket plus a HUD (timer ring, combo flame, gauges, live burndown)
+   COLOUR Jira neutrals, blue for action, green done, red to review, one colour per epic, fire orange for combos
+   TYPE Plus Jakarta Sans 800 + Plus Jakarta Sans
+   LAYOUT laptop: project sidebar, top bar, content; phone: bottom tab bar, board columns scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#F4F5F7,#15181B);--sf:light-dark(#FFFFFF,#1E2226);--sf2:light-dark(#F0F1F4,#272C31);--sf3:light-dark(#E4E6EA,#323940);--ln:light-dark(#DCDFE4,#363D44);--ink:light-dark(#172B4D,#E1E6EB);--mut:light-dark(#5E6C84,#9AA7B5);--blue:light-dark(#0C66E4,#579DFF);--blueT:light-dark(#E9F2FF,#1C2B41);--green:light-dark(#1F845A,#4BCE97);--greenT:light-dark(#DCFFF1,#1C3329);--red:light-dark(#C9372C,#F87168);--redT:light-dark(#FFECEB,#42221F);--yel:light-dark(#946F00,#F5CD47);--fire:#F5841F;--sh:0 1px 1px rgba(9,30,66,.18),0 0 1px rgba(9,30,66,.25);--sh2:0 8px 24px -6px rgba(9,30,66,.35)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,34px);font-weight:800}
+.h2{font-size:19px;font-weight:700;margin:28px 0 12px}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+svg{display:block}
+.mut{color:var(--mut)}
+.sp{flex:1}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sf);border-right:1px solid var(--ln);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.proj{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.proj svg{width:36px;height:36px}
+.proj b{display:block;font-size:15px}
+.proj span{font-size:13px;color:var(--mut)}
+.sl{font-size:13px;font-weight:600;color:var(--mut);padding:8px 10px 4px}
+.nav{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 10px;border-radius:6px;border:0;background:none;text-align:left;font-weight:500}
+.nav svg,.tab svg{width:20px;height:20px;fill:currentColor;flex:none}
+.nav:hover{background:var(--sf2)}
+.nav.on{background:var(--blueT);color:var(--blue);font-weight:700}
+.dcard{margin-top:16px;border-radius:10px;padding:14px;background:color-mix(in srgb,var(--fire) 14%,var(--sf));display:grid;gap:6px}
+.dcard svg{width:22px;height:22px;fill:var(--fire)}
+.dcard span{font-size:13px;color:var(--mut)}
+.lcard{margin-top:auto;padding:12px;border-top:1px solid var(--ln);display:grid;gap:6px;font-size:13px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.tb{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:12px;padding:10px max(3vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.search{display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:0 10px;height:40px;width:min(340px,100%)}
+.search svg{width:18px;height:18px;fill:var(--mut);flex:none}
+.search input{border:0;background:none;outline:0;width:100%;font-size:16px}
+.streak{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--mut);white-space:nowrap}
+.streak svg{width:20px;height:20px;fill:currentColor}
+.streak.hot{color:var(--fire)}
+.lvpill{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);background:var(--sf);border-radius:99px;padding:4px 14px 4px 4px;min-height:44px}
+.lvn{width:34px;height:34px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--blue);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.lvt{display:grid;gap:3px;text-align:left}
+.lvt b{font-size:13px;line-height:1}
+.xb{display:block;width:110px;height:6px;border-radius:99px;background:var(--sf3);overflow:hidden}
+.xb i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .6s}
+.xpn{font-weight:700;font-size:13px;white-space:nowrap}
+.content{padding:24px max(3vw,16px) 48px;max-width:1400px;width:100%}
+.ph{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.ph>div:first-child{margin-right:auto}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:6px}
+.phr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:6px;border:0;background:var(--sf3);font-weight:600;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.btn.pri{background:var(--blue);color:light-dark(#fff,#1D2125)}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:14px}
+.btn.sub{background:none;border:1px solid var(--ln)}
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:8px;background:var(--blueT);margin-bottom:20px}
+.banner b{margin-right:auto}
+.estrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ecard{background:var(--sf);border-radius:10px;box-shadow:var(--sh);padding:14px;display:grid;gap:8px;transition:transform .15s,box-shadow .15s}
+.ecard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.eh{display:flex;align-items:center;gap:10px}
+.ecard h3{font-size:17px}
+.ecard p{font-size:13px;color:var(--mut)}
+.ef{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin-top:4px}
+.ef .btn{margin-left:auto}
+.dot{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
+.stars{display:inline-flex;gap:1px}
+.stars svg{width:16px;height:16px}
+.seg{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--sf3)}
+.seg i{display:block;height:100%}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid var(--ln);background:var(--sf);font-size:14px;font-weight:500}
+.fchip.on{background:var(--blueT);border-color:var(--blue);color:var(--blue);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.bcol{background:var(--sf2);border-radius:10px;padding:10px;min-height:320px;scroll-snap-align:start}
+.bcol h3{font-size:13px;font-weight:700;color:var(--mut);padding:4px 6px 10px;display:flex;gap:8px;align-items:center}
+.bcol h3 span{background:var(--sf3);border-radius:99px;padding:0 8px;color:var(--ink)}
+.bl{display:grid;gap:8px}
+.card{display:grid;gap:10px;text-align:left;width:100%;padding:12px;border-radius:8px;border:0;background:var(--sf);box-shadow:var(--sh);transition:transform .12s,box-shadow .12s}
+.card:hover{background:light-dark(#FAFBFC,#22272B);box-shadow:var(--sh2)}
+.card.flash{animation:flash 1s}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--green)}100%{box-shadow:var(--sh)}}
+.sum{font-weight:600;font-size:14px;line-height:1.35}
+.cb{display:flex;align-items:center;gap:8px;font-size:13px}
+.key{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.pts{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 6px;border-radius:99px;background:var(--sf3);font-size:13px;font-weight:700;white-space:nowrap}
+.ep{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.mini svg{width:24px;height:24px}
+.ty{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;flex:none}
+.ty svg{width:12px;height:12px;fill:#fff}
+.ty-story{background:#22A06B}.ty-task{background:#1D7AFC}.ty-inc{background:#E2483D}
+.pr svg{width:16px;height:16px}
+.loz{display:inline-block;font-size:12.5px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:4px;white-space:nowrap;line-height:1.5}
+.loz.todo{background:var(--sf3);color:var(--mut)}
+.loz.prog{background:var(--blueT);color:var(--blue)}
+.loz.review{background:var(--redT);color:var(--red)}
+.loz.done{background:var(--greenT);color:var(--green)}
+.empty{font-size:13px;color:var(--mut);text-align:center;padding:20px 8px;border:1px dashed var(--ln);border-radius:8px}
+.bsec{background:var(--sf);border-radius:10px;box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.bsh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--sf2)}
+.bsh .seg{width:120px}
+.chev{width:32px;height:32px;border:0;background:none;border-radius:6px;display:grid;place-items:center}
+.chev svg{width:18px;height:18px;fill:currentColor;transition:transform .2s;transform:rotate(-90deg)}
+.chev.o svg{transform:none}
+.brow{display:grid;grid-template-columns:18px 56px minmax(0,1fr) auto 32px 16px 24px;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--ln);background:var(--sf);padding:9px 14px;min-height:44px}
+.brow:hover{background:var(--sf2)}
+.rs{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--sf);border-radius:10px;box-shadow:var(--sh);padding:16px}
+.kpi span{font-size:13px;color:var(--mut);font-weight:600}
+.kpi b{display:block;font-size:clamp(26px,3vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.hcard{background:var(--sf);border-radius:12px;box-shadow:var(--sh);padding:16px}
+.hcard h3{margin-bottom:10px}
+.burn{position:relative;height:170px}
+.burn.tall{height:260px}
+.burn text{font-size:12.5px;fill:var(--mut);font-family:inherit}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.vel{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:10px;border-bottom:1px solid var(--ln)}
+.vc{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;max-width:70px}
+.vb{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.vb i{display:block;width:40%;border-radius:4px 4px 0 0;min-height:2px}
+.vc span{font-size:13px;color:var(--mut)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ln)}
+.tbl td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.link{background:none;border:0;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;min-height:32px}
+/* hero */
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:center;padding:clamp(20px,3vw,32px);border-radius:16px;margin-bottom:28px;color:#fff;background:light-dark(#0C66E4,#0B4FB8);background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.2px);background-size:18px 18px}
+.hero::after{content:"";position:absolute;right:-70px;bottom:-110px;width:260px;height:260px;border-radius:50%;background:#F5841F}
+.hero>*{position:relative;z-index:1}
+.hl{display:flex;gap:18px;align-items:center}
+.hl .lvn{width:76px;height:76px;font-size:32px;background:#fff;color:#0C66E4;flex:none}
+.hk{font-size:15px;opacity:.85;font-weight:600}
+.hero h1{font-size:clamp(26px,3vw,36px);color:#fff;margin:2px 0 10px}
+.hxp{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;max-width:320px}
+.hxp i{display:block;height:100%;border-radius:99px;background:#fff}
+.hs{font-size:13px;opacity:.85;margin-top:6px}
+.hst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hst div{background:rgba(255,255,255,.14);border-radius:12px;padding:12px}
+.hst b{display:block;font-size:24px;font-weight:800;white-space:nowrap}
+.hst span{font-size:13px;opacity:.85}
+.hcta{background:var(--sf);color:var(--ink);border-radius:14px;padding:16px;display:grid;gap:4px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+.hcta span{font-size:13px;color:var(--mut);font-weight:600}
+.hcta b{font-size:18px;margin-bottom:8px}
+.hcta .btn{justify-content:center}
+.etile{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.etile svg{width:24px;height:24px;fill:#fff}
+.ering{width:46px;height:46px;border-radius:50%;margin-left:auto;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--sf3) 0)}
+.ering span{width:36px;height:36px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-size:12.5px;font-weight:800}
+.ek{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);font-weight:600}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.crew{display:flex;margin-bottom:14px}
+.crew svg{width:52px;height:52px;border-radius:50%;border:3px solid var(--sf);margin-right:-12px}
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.rprog{height:6px;border-radius:99px;background:var(--sf3);overflow:hidden;margin-bottom:18px}
+.rprog i{display:block;height:100%;background:var(--green);transition:width .5s}
+.pcard{background:var(--sf);border-radius:14px;box-shadow:var(--sh);padding:clamp(16px,2.4vw,28px)}
+.pch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--ln)}
+.chip{font-size:13px;font-weight:700;border-radius:4px;padding:2px 8px}
+.chip.al{background:var(--redT);color:var(--red)}
+.chip.cp{background:color-mix(in srgb,#8F7EE7 22%,transparent)}
+.who{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.who svg{width:56px;height:56px;flex:none}
+.who b{display:block;font-size:16px}
+.who span{font-size:13px;color:var(--mut)}
+.bubble::before{content:"";position:absolute;top:-7px;left:22px;width:14px;height:14px;background:var(--sf2);transform:rotate(45deg)}
+.bubble{position:relative;font-size:clamp(18px,2vw,21px);line-height:1.45;font-weight:600;background:var(--sf2);border-radius:4px 14px 14px 14px;padding:16px 18px;margin-bottom:20px}
+.choices{display:grid;gap:10px}
+.ch{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:54px;padding:13px 14px;border-radius:10px;border:2px solid var(--ln);background:var(--sf);font-size:15.5px;line-height:1.4;transition:border-color .12s,transform .12s}
+.ch:hover:not(:disabled){border-color:var(--blue);transform:translateX(3px)}
+.ch .k{flex:none;width:26px;height:26px;border-radius:6px;background:var(--sf3);display:grid;place-items:center;font-weight:800;font-size:13px}
+.ch:disabled{cursor:default}
+.ch.good{border-color:var(--green);background:var(--greenT)}
+.ch.good .k{background:var(--green);color:#fff}
+.ch.bad{border-color:var(--red);background:var(--redT);animation:shake .4s}
+.ch.bad .k{background:var(--red);color:#fff}
+.ch.dim{opacity:.5}
+.ch .fb{display:block;font-size:14px;color:var(--mut);margin-top:4px;font-weight:500}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.fbk{position:relative;margin-top:18px;border-radius:12px;padding:16px 18px;background:var(--sf2);border-left:4px solid}
+.fbk.ok{border-color:var(--green)}
+.fbk.ko{border-color:var(--red)}
+.fbk h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.fbk .s{font-size:13px;color:var(--mut);margin-top:10px}
+.brk{font-size:13px;color:var(--mut);margin-bottom:8px}
+.xpf{position:absolute;right:18px;top:-18px;font-weight:800;font-size:22px;color:var(--green);animation:up 1.4s ease-out forwards;pointer-events:none}
+@keyframes up{0%{opacity:0;transform:translateY(16px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+.hint{margin-top:14px;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--yel) 18%,var(--sf));font-size:14.5px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.hud{display:grid;gap:12px;position:sticky;top:76px}
+.timer{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.ringw{position:relative;width:96px;height:96px}
+.ring{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.rt{stroke:var(--sf3)}
+.rf{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.tc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.tc b{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tc span{font-size:13px;color:var(--mut)}
+.timer p{font-size:14px;font-weight:600}
+.combo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.fl svg{width:36px;height:36px;fill:var(--sf3);transition:fill .3s}
+.combo.on .fl svg{fill:var(--fire)}
+.combo.hot .fl svg{animation:burn .8s infinite alternate}
+@keyframes burn{to{transform:scale(1.12) rotate(-4deg)}}
+.combo b{font-size:18px}
+.combo span{font-size:13px;color:var(--mut)}
+.cdots{grid-column:1/-1;display:flex;gap:4px}
+.cdots i{flex:1;height:6px;border-radius:99px;background:var(--sf3)}
+.cdots i.on{background:var(--fire)}
+.gs{display:grid;gap:10px}
+.g div{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.g .bar{display:block;height:8px;border-radius:99px;background:var(--sf3);margin-top:4px;overflow:hidden}
+.g .bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.d{margin-left:4px}.d.up{color:var(--green)}.d.dn{color:var(--red)}
+.runxp{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.runxp b{font-size:22px;color:var(--green)}
+.slots{display:grid;gap:8px;margin-bottom:14px}
+.slot{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 14px;border-radius:10px;border:2px dashed var(--ln);background:var(--sf2);width:100%;text-align:left}
+.slot.full{border-style:solid;border-color:var(--blue);background:var(--sf);font-weight:700}
+.slot.good{border-color:var(--green);background:var(--greenT)}
+.slot.bad{border-color:var(--red);background:var(--redT)}
+.slot .k{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{min-height:44px;padding:10px 14px;border-radius:8px;border:0;background:var(--sf);box-shadow:var(--sh);font-weight:700}
+.pool button:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+/* review */
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.bigstars{display:flex;gap:8px;margin:6px 0 10px}
+.bigstars svg{width:clamp(44px,6vw,60px);height:clamp(44px,6vw,60px)}
+.bigstars svg.pop{animation:pop .5s backwards}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+.score{font-size:clamp(36px,5vw,52px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.mk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.mk div{background:var(--sf2);border-radius:8px;padding:10px}
+.mk span{font-size:13px;color:var(--mut)}
+.mk b{display:block;font-size:20px}
+.rdet{background:var(--sf);border-radius:8px;box-shadow:var(--sh);margin-bottom:8px}
+.rdet summary{display:grid;grid-template-columns:18px 56px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.rdet summary::-webkit-details-marker{display:none}
+.rdet>div{padding:0 14px 14px 100px;font-size:14.5px}
+.xpg{font-weight:700;color:var(--green);font-size:13px;white-space:nowrap}
+/* profile */
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+.pav{display:flex;gap:16px;align-items:center}
+.pav .lvn{width:72px;height:72px;font-size:28px}
+.fld{display:grid;gap:6px;margin-top:16px;font-size:13px;font-weight:600;color:var(--mut)}
+.fld input{height:44px;border:2px solid var(--ln);border-radius:6px;padding:0 12px;background:var(--sf);font-size:16px;color:var(--ink)}
+.fld input:focus{border-color:var(--blue);outline:0}
+.bigxp{height:12px;border-radius:99px;background:var(--sf3);overflow:hidden;margin:8px 0 4px}
+.bigxp i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{display:grid;justify-items:center;text-align:center;gap:6px;padding:14px 10px;border-radius:10px;background:var(--sf2)}
+.hex{width:56px;height:56px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--sf3)}
+.hex svg{width:26px;height:26px;fill:var(--mut)}
+.badge.on .hex{background:var(--c)}
+.badge.on .hex svg{fill:#fff}
+.badge b{font-size:14px}
+.badge span{font-size:13px;color:var(--mut);line-height:1.35}
+.badge:not(.on){opacity:.65}
+.lvlist{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.lvlist div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:6px}
+.lvlist div.on{background:var(--blueT);color:var(--blue);font-weight:700}
+.panel ol,.panel ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.panel li{margin-bottom:6px}
+/* drawer, modal, toasts */
+.ovl{position:fixed;inset:0;background:rgba(9,30,66,.45);z-index:40;animation:fade .2s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--sf);z-index:41;overflow:auto;padding:20px 24px 32px;box-shadow:var(--sh2);animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.dh{display:flex;align-items:center;margin-bottom:10px}
+.dh .crumb{margin:0 auto 0 0}
+.ib{width:40px;height:40px;border:0;border-radius:6px;background:none;display:grid;place-items:center}
+.ib:hover{background:var(--sf2)}
+.ib svg{width:20px;height:20px;fill:currentColor}
+.drawer h2{font-size:24px;font-weight:800;margin-bottom:12px}
+.dmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;font-size:14px}
+.dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;margin:0 0 20px;font-size:14px}
+.dl dt{color:var(--mut);font-weight:600}
+.dl dd{margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drawer h3{margin:18px 0 6px}
+.drawer p{font-size:15px}
+.mback{position:fixed;inset:0;z-index:50;background:rgba(9,30,66,.55);display:grid;place-items:center;padding:16px;animation:fade .2s}
+.modal{background:var(--sf);border-radius:16px;padding:28px;width:min(480px,100%);box-shadow:var(--sh2);animation:pop2 .35s}
+@keyframes pop2{from{transform:scale(.9);opacity:0}}
+.modal h2{font-size:26px;font-weight:800;margin:12px 0 8px}
+.modal ol{padding-left:20px;margin:12px 0}
+.modal li{margin-bottom:8px}
+.lvup{text-align:center;display:grid;justify-items:center}
+.lvup .lvn{width:96px;height:96px;font-size:40px;animation:pop .6s}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;gap:8px;width:min(340px,calc(100% - 32px))}
+.toast{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;box-shadow:var(--sh2);animation:slide .3s ease-out;transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(10px)}
+.toast .hex{width:40px;height:40px;flex:none}
+.toast .hex svg{width:20px;height:20px;fill:#fff}
+.toast b{display:block;font-size:14px}
+.toast span{font-size:13px;opacity:.8}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70;width:100%;height:100%}
+.tabs{display:none}
+@media(max-width:1100px){.play{grid-template-columns:minmax(0,1fr) 280px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hcta{grid-column:1/-1}}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.tabs{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:30;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0)}.tab{display:grid;justify-items:center;gap:2px;border:0;background:none;padding:8px 2px;font-size:12.5px;font-weight:600;color:var(--mut);min-height:56px}.tab.on{color:var(--blue)}.content{padding-bottom:96px}.play,.two,.rv,.prof{grid-template-columns:minmax(0,1fr)}.hud{position:static;order:-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hud .hcard{padding:10px 12px}.hud .burnc,.hud .runxp{display:none}.hud .gs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hud .gs h3{display:none}.hud .g div{flex-direction:column;gap:0}.hud .g div span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.timer{grid-template-columns:60px minmax(0,1fr);gap:10px}.ringw,.ring{width:60px;height:60px}.tc b{font-size:20px}.tc span{display:none}.timer h3{font-size:14px}.timer p{font-size:12.5px}.fl svg{width:28px;height:28px}.combo b{font-size:15px}.combo span{font-size:12.5px}.hero{grid-template-columns:minmax(0,1fr)}.hcta{grid-column:auto}#toasts{bottom:72px}}
+@media(max-width:600px){.lvt,.xpn{display:none}.lvpill{padding:4px}.brow{grid-template-columns:18px minmax(0,1fr) auto}.brow .key,.brow .pts,.brow .pr,.brow .mini{display:none}.rdet summary{grid-template-columns:18px minmax(0,1fr) auto}.rdet summary .key,.rdet summary .xpg{display:none}.rdet>div{padding-left:14px}.cols{grid-template-columns:repeat(4,85%)}.bsh .seg{width:80px}.dl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="content"><h1>Sprint Quest</h1><p class="mut">Chargement du projet…</p></div></div>
+<div id="modal"></div><div id="toasts" role="status" aria-live="polite"></div><canvas id="fx" aria-hidden="true"></canvas>
+<script>
+{
+/* ---------- Sources ---------- */
+const SRC={
+ mf:["Manifeste pour le développement Agile de logiciels (FR)","https://agilemanifesto.org/iso/fr/manifesto.html"],
+ pr:["Les 12 principes sous-jacents au Manifeste Agile (FR)","https://agilemanifesto.org/iso/fr/principles.html"],
+ sg:["The Scrum Guide 2020, K. Schwaber et J. Sutherland","https://scrumguides.org/scrum-guide.html"],
+ ka:["The Kanban Guide 2020, D. Vacanti et Y. Yeret","https://kanbanguides.org/"],
+ aa:["Agile Alliance, Agile Glossary","https://agilealliance.org/agile101/agile-glossary/"],
+ ds:["Agile Business Consortium (DSDM), priorisation MoSCoW","https://www.agilebusiness.org/"],
+ tu:["B. Tuckman (1965), Developmental sequence in small groups, Psychological Bulletin","https://doi.org/10.1037/h0022100"]
+};
+/* ---------- Personnages ---------- */
+const P={
+ karim:{n:"Karim",r:"Sponsor du projet",c:"#ffa24c",h:"#3b2a1e",s:"#c98e62"},
+ lea:{n:"Léa",r:"Product Owner",c:"#ff9bb5",h:"#6b3b1f",s:"#f1c6a3",l:1},
+ ines:{n:"Inès",r:"Developer",c:"#74d7ea",h:"#1d1d22",s:"#a86f4a",l:1},
+ tom:{n:"Tom",r:"Developer",c:"#ffd23f",h:"#c58b2b",s:"#f4d2b6"},
+ ava:{n:"Ava",r:"Coach agile",c:"#e8412c",h:"#2b2b30",s:"#8a5a3c",l:1}
+};
+/* ---------- Missions ---------- */
+const M=[
+ {id:"m1",t:"Le Manifeste",s:"Valeurs et principes agiles",n:"Valeurs et principes",c:"var(--y)",src:"mf"},
+ {id:"m2",t:"L’équipe Scrum",s:"Product Owner, Scrum Master, Developers",n:"Rôles Scrum",c:"var(--p)",src:"sg"},
+ {id:"m3",t:"Le rythme du Sprint",s:"Planning, Daily, Review, Rétrospective",n:"Événements Scrum",c:"var(--c)",src:"sg"},
+ {id:"m4",t:"Artefacts et engagements",s:"Backlogs, Increment, Definition of Done",n:"Artefacts et engagements",c:"var(--o)",src:"sg"},
+ {id:"m5",t:"Planifier et estimer",s:"User stories, Planning Poker, MoSCoW, Kanban",n:"Pratiques complémentaires",c:"var(--y)",src:"aa"},
+ {id:"m6",t:"Sprint en direct",s:"Les imprévus du sponsor",n:"Gestion des imprévus",c:"var(--p)",src:"sg"}
+];
+/* ---------- Questions ----------
+ ch: [texte, juste(1/0), effets [valeur, moral, qualité] ou null, feedback] */
+const Q=[
+/* M1 */
+{m:"m1",who:"karim",t:"Avant la moindre ligne de code, je veux un cahier des charges complet de 80 pages, signé par tout le monde.",ch:[
+ ["Proposer de livrer vite une première version utilisable et de l’ajuster avec lui à chaque Sprint.",1,[2,1,1],"Il voit du concret tôt et peut réorienter le produit."],
+ ["Rédiger les 80 pages : le client a toujours raison.",0,[-2,-1,0],"Une documentation exhaustive figée retarde la première valeur livrée et rend chaque changement coûteux."],
+ ["Refuser toute documentation : en agile, on n’écrit rien.",0,[-1,0,-1],"Faux : le Manifeste préfère les éléments de gauche sans nier la valeur de ceux de droite."]],
+ h:"Le Manifeste compare « logiciel opérationnel » et « documentation exhaustive ».",
+ x:"Le Manifeste valorise « des logiciels opérationnels plus qu’une documentation exhaustive » et « la collaboration avec les clients plus que la négociation contractuelle ». « Plus que » ne veut pas dire « à la place de ».",src:"mf"},
+{m:"m1",who:"ava",t:"Quiz éclair : laquelle de ces phrases est une valeur du Manifeste Agile ?",ch:[
+ ["L’adaptation au changement plus que le suivi d’un plan.",1,null,""],
+ ["Le suivi d’un plan plus que l’adaptation au changement.",0,null,"C’est l’inverse."],
+ ["Les processus et les outils plus que les individus et leurs interactions.",0,null,"Inversé : les individus et leurs interactions passent avant."],
+ ["La négociation contractuelle plus que la collaboration avec les clients.",0,null,"Inversé : la collaboration passe avant."]],
+ h:"Les quatre valeurs mettent toujours en avant l’humain, le concret, la collaboration et le changement.",
+ x:"Les 4 valeurs : les individus et leurs interactions plus que les processus et les outils ; des logiciels opérationnels plus qu’une documentation exhaustive ; la collaboration avec les clients plus que la négociation contractuelle ; l’adaptation au changement plus que le suivi d’un plan.",src:"mf"},
+{m:"m1",who:"tom",t:"On est à trois jours de la démo. Je propose qu’on travaille toutes les nuits et le week-end pour tout finir.",ch:[
+ ["Garder un rythme soutenable et revoir avec la Product Owner ce qui peut être livré.",1,[1,2,1],"L’équipe reste lucide et la PO arbitre la valeur."],
+ ["Accepter, c’est exceptionnel.",0,[0,-2,-1],"La fatigue fait chuter la qualité, et l’exception devient vite la règle."],
+ ["Ne rien dire et laisser chacun gérer.",0,[-1,-1,-1],"Le silence nuit à la transparence et laisse l’équipe s’épuiser."]],
+ h:"Un des 12 principes parle du rythme de travail.",
+ x:"Principe agile : les processus agiles encouragent un rythme de développement soutenable, que l’équipe doit pouvoir maintenir indéfiniment. Réduire le périmètre vaut mieux que sacrifier l’équipe.",src:"pr"},
+{m:"m1",who:"ines",t:"J’ai une idée : on code tout un panneau d’administration, au cas où on en aurait besoin un jour.",ch:[
+ ["Ne pas le faire maintenant : rien dans le Product Backlog ne le demande.",1,[1,1,1],"On garde l’énergie pour ce qui apporte de la valeur."],
+ ["Foncer : plus de fonctionnalités, c’est plus de valeur.",0,[-1,0,-1],"Du code non demandé coûte à écrire, tester et maintenir."],
+ ["Le coder en cachette pour surprendre la Product Owner.",0,[-2,-1,0],"Ce travail contourne la PO et le backlog : il n’est plus transparent."]],
+ h:"Pense au principe de simplicité.",
+ x:"Principe agile : la simplicité, c’est-à-dire l’art de minimiser la quantité de travail inutile, est essentielle. Une idée peut être proposée à la PO, qui décide si elle entre dans le Product Backlog.",src:"pr"},
+{m:"m1",who:"karim",t:"Comment je sais que vous avancez ? Donnez-moi le pourcentage de tâches commencées.",ch:[
+ ["Lui montrer une version qui fonctionne et respecte notre Definition of Done.",1,[2,0,1],"Il juge sur du concret, pas sur des chiffres d’activité."],
+ ["Lui envoyer le nombre de lignes de code écrites.",0,[-1,0,0],"Les lignes de code ne disent rien de la valeur livrée."],
+ ["Lui donner le pourcentage de tâches commencées.",0,[-1,0,-1],"Des tâches commencées mais pas finies ne livrent aucune valeur."]],
+ h:"Que dit le Manifeste sur la principale mesure d’avancement ?",
+ x:"Principe agile : un logiciel opérationnel est la principale mesure d’avancement.",src:"pr"},
+/* M2 */
+{m:"m2",who:"karim",t:"Qui décide de l’ordre des éléments du Product Backlog dans votre équipe ?",ch:[
+ ["La Product Owner, Léa : elle en est redevable.",1,null,""],
+ ["Le Scrum Master.",0,null,"Il aide la PO à gérer le backlog, mais n’en décide pas l’ordre."],
+ ["Les Developers, par vote.",0,null,"Ils estiment et conseillent ; l’ordre revient à la PO."],
+ ["Le sponsor, puisqu’il paie.",0,null,"Il influence via la PO : pour changer l’ordre, il s’adresse à elle."]],
+ h:"Ce rôle maximise la valeur du produit.",
+ x:"Scrum Guide : le Product Owner est redevable de la maximisation de la valeur du produit et de la gestion efficace du Product Backlog, y compris l’ordre de ses éléments. L’organisation doit respecter ses décisions.",src:"sg"},
+{m:"m2",who:"karim",t:"Toi, le Scrum Master : chaque matin, assigne une tâche à chaque développeur, ce sera plus efficace.",ch:[
+ ["Expliquer que les Developers s’auto-gèrent et décident ensemble qui fait quoi ; mon rôle est de les accompagner.",1,[1,2,1],"L’équipe garde la main sur son organisation."],
+ ["Accepter et distribuer les tâches.",0,[0,-2,0],"Le Scrum Master n’est pas un chef qui assigne : cela casse l’auto-gestion."],
+ ["Laisser le sponsor assigner lui-même les tâches.",0,[-1,-2,0],"Le sponsor n’intervient pas sur l’organisation interne de l’équipe."]],
+ h:"Le Scrum Guide décrit des équipes « self-managing ».",
+ x:"Scrum Guide : les Scrum Teams s’auto-gèrent, elles décident en interne qui fait quoi, quand et comment. Le Scrum Master est un leader au service de l’équipe : il l’accompagne dans l’auto-gestion.",src:"sg"},
+{m:"m2",who:"karim",t:"Pour ne rien oublier, on nomme trois Product Owners : moi, Léa et le directeur marketing.",ch:[
+ ["Garder une seule PO, Léa, qui représente les besoins de toutes les parties prenantes.",1,[1,1,0],"Une seule voix pour la valeur, des décisions claires."],
+ ["Accepter trois PO pour avoir plus d’avis.",0,[-1,-1,0],"Le Product Owner est une seule personne, pas un comité."],
+ ["Supprimer le rôle de PO : l’équipe décidera de tout.",0,[-2,0,0],"Sans PO, plus personne n’est redevable de la valeur du produit."]],
+ h:"Le Scrum Guide précise que ce rôle n’est pas un comité.",
+ x:"Scrum Guide : le Product Owner est une personne, pas un comité. Il peut représenter les besoins de nombreuses parties prenantes dans le Product Backlog.",src:"sg"},
+{m:"m2",who:"lea",t:"Le Sprint Planning commence. Qui crée le plan pour réaliser le travail du Sprint ?",ch:[
+ ["Les Developers.",1,null,""],
+ ["La Product Owner.",0,null,"Elle apporte l’objectif et les priorités ; le « comment » appartient aux Developers."],
+ ["Le Scrum Master.",0,null,"Il facilite, mais ne planifie pas à la place de l’équipe."],
+ ["Le sponsor.",0,null,"Il ne participe pas à la planification interne."]],
+ h:"C’est le « comment » du Sprint.",
+ x:"Scrum Guide : les Developers sont redevables de la création d’un plan pour le Sprint, le Sprint Backlog. Ils choisissent comment transformer les éléments du backlog en Increment.",src:"sg"},
+{m:"m2",who:"ava",t:"L’équipe passe à 15 personnes et les Daily Scrums deviennent interminables. Que conseilles-tu ?",ch:[
+ ["Se réorganiser en plusieurs Scrum Teams sur le même produit, avec le même Product Goal, le même Product Backlog et le même Product Owner.",1,[1,2,1],"Des équipes plus petites communiquent mieux."],
+ ["Garder une seule équipe et rallonger le Daily à une heure.",0,[0,-2,0],"Le Daily Scrum est limité à 15 minutes."],
+ ["Créer un Product Backlog et une PO par sous-équipe.",0,[-2,0,0],"Un même produit garde un seul Product Backlog et un seul Product Owner."]],
+ h:"Le Scrum Guide donne une taille typique d’équipe.",
+ x:"Scrum Guide : une Scrum Team compte généralement 10 personnes ou moins. Si elle devient trop grande, elle se réorganise en plusieurs Scrum Teams cohésives, focalisées sur le même produit, avec le même Product Goal, Product Backlog et Product Owner.",src:"sg"},
+/* M3 */
+{m:"m3",who:"ava",t:"Combien de temps peut durer un Sprint ?",ch:[
+ ["Une durée fixe d’un mois maximum.",1,null,""],
+ ["Exactement deux semaines, obligatoirement.",0,null,"Deux semaines est courant, mais pas imposé."],
+ ["Ça dépend : on le prolonge s’il reste du travail.",0,null,"Un Sprint ne se prolonge pas : le travail restant retourne au Product Backlog."],
+ ["Trois mois, pour avoir le temps.",0,null,"Au-delà d’un mois, le risque et la complexité augmentent."]],
+ h:"Le Sprint a une durée fixe et une limite haute.",
+ x:"Scrum Guide : les Sprints sont des événements de durée fixe, d’un mois ou moins. Un nouveau Sprint commence dès la fin du précédent.",src:"sg"},
+{m:"m3",who:"ines",t:"Notre Daily Scrum dure 45 minutes : on y débat des choix techniques en détail.",ch:[
+ ["Le recentrer en 15 minutes sur l’avancement vers le Sprint Goal, puis poursuivre les débats techniques juste après avec les personnes concernées.",1,[1,2,1],"Le Daily reste court, les débats ont lieu avec les bonnes personnes."],
+ ["C’est bien, plus on parle, mieux c’est.",0,[0,-2,0],"Le Daily est limité à 15 minutes."],
+ ["Supprimer le Daily, il fait perdre du temps.",0,[-1,-1,-1],"Sans Daily, l’équipe inspecte moins souvent son avancement."]],
+ h:"Le Daily Scrum a une durée fixe très courte.",
+ x:"Scrum Guide : le Daily Scrum est un événement de 15 minutes pour les Developers. Il sert à inspecter l’avancement vers le Sprint Goal et à adapter le Sprint Backlog. Les discussions détaillées ont souvent lieu juste après.",src:"sg"},
+{m:"m3",who:"lea",t:"Au Sprint Planning, que doit-on produire ensemble ?",ch:[
+ ["Un Sprint Goal, les éléments du backlog sélectionnés et un plan pour les livrer.",1,null,""],
+ ["Seulement la liste des tâches de chacun.",0,null,"Il manque le « pourquoi » : le Sprint Goal."],
+ ["Le planning détaillé des six prochains mois.",0,null,"On planifie un seul Sprint à la fois."]],
+ h:"Trois sujets : pourquoi, quoi, comment.",
+ x:"Scrum Guide : le Sprint Planning traite trois sujets : pourquoi ce Sprint a de la valeur (le Sprint Goal), ce qui peut être terminé, et comment le travail sera réalisé. Ensemble, ils forment le Sprint Backlog.",src:"sg"},
+{m:"m3",who:"lea",t:"Pour la Sprint Review, je pensais faire un diaporama de 10 minutes, sans inviter les parties prenantes.",ch:[
+ ["En faire une séance de travail : montrer l’Increment réel aux parties prenantes, recueillir leurs retours et ajuster le Product Backlog.",1,[2,1,0],"Les retours arrivent tôt et orientent la suite."],
+ ["Bonne idée, c’est plus rapide.",0,[-2,0,0],"Sans parties prenantes, impossible d’adapter le produit à leurs besoins."],
+ ["Faire valider le Sprint par le sponsor, comme une recette.",0,[-1,-1,0],"La Review n’est pas une validation : c’est une inspection collaborative."]],
+ h:"La Review est plus qu’une présentation.",
+ x:"Scrum Guide : la Sprint Review sert à inspecter le résultat du Sprint et à décider des adaptations. L’équipe présente son travail aux parties prenantes clés ; c’est une séance de travail, à ne pas réduire à une présentation.",src:"sg"},
+{m:"m3",who:"tom",t:"Tout s’est bien passé ce Sprint. On peut sauter la rétrospective, non ?",ch:[
+ ["Non : même quand tout va bien, on cherche comment améliorer la qualité et l’efficacité, et on garde une action concrète.",1,[0,1,2],"L’amélioration continue ne s’arrête pas quand tout va bien."],
+ ["Oui, on la fera quand il y aura un problème.",0,[0,-1,-1],"La rétrospective a lieu à chaque Sprint."],
+ ["Oui, et on la remplace par une démo au client.",0,[0,-1,-1],"Ça, c’est la Sprint Review : un autre événement."]],
+ h:"Quel est le but de la rétrospective ?",
+ x:"Scrum Guide : la Sprint Retrospective sert à planifier des moyens d’augmenter la qualité et l’efficacité. Elle clôt le Sprint. Les améliorations les plus utiles peuvent être ajoutées au Sprint Backlog suivant.",src:"sg"},
+{m:"m3",who:"karim",al:1,t:"Le marché a changé : l’objectif de ce Sprint n’a plus aucun intérêt. Qui peut annuler le Sprint ?",ch:[
+ ["Seule la Product Owner.",1,null,""],
+ ["Le sponsor.",0,null,"Il peut influencer la PO, mais seule elle a l’autorité d’annuler."],
+ ["Le Scrum Master.",0,null,"Il n’a pas cette autorité."],
+ ["Personne, un Sprint ne s’annule jamais.",0,null,"C’est possible si le Sprint Goal devient obsolète."]],
+ h:"La personne redevable de la valeur.",
+ x:"Scrum Guide : un Sprint peut être annulé si le Sprint Goal devient obsolète. Seul le Product Owner a l’autorité d’annuler le Sprint.",src:"sg"},
+{m:"m3",who:"ava",type:"order",t:"Remets les événements d’un Sprint dans l’ordre chronologique.",items:["Sprint Planning","Daily Scrum","Sprint Review","Sprint Retrospective"],
+ h:"La Rétrospective clôt le Sprint.",
+ x:"Scrum Guide : le Sprint contient tous les autres événements. Il commence par le Sprint Planning, le Daily Scrum a lieu chaque jour, la Sprint Review inspecte le résultat, puis la Sprint Retrospective clôt le Sprint.",src:"sg"},
+/* M4 */
+{m:"m4",who:"ava",t:"Quel engagement est associé à l’Increment ?",ch:[
+ ["La Definition of Done.",1,null,""],
+ ["Le Sprint Goal.",0,null,"C’est l’engagement du Sprint Backlog."],
+ ["Le Product Goal.",0,null,"C’est l’engagement du Product Backlog."],
+ ["La vélocité.",0,null,"Ce n’est ni un artefact ni un engagement Scrum."]],
+ h:"Chaque artefact a son engagement : Product Goal, Sprint Goal et…",
+ x:"Scrum Guide : Product Backlog → Product Goal ; Sprint Backlog → Sprint Goal ; Increment → Definition of Done.",src:"sg"},
+{m:"m4",who:"tom",t:"La fonction de partage est codée mais pas testée, alors que notre Definition of Done exige des tests. On la présente comme terminée à la Review ?",ch:[
+ ["Non : elle ne fait pas partie de l’Increment et retourne au Product Backlog.",1,[1,0,2],"Ce qui est montré comme fini l’est vraiment."],
+ ["Oui, on fera les tests plus tard.",0,[0,0,-2],"Un élément qui ne respecte pas la Definition of Done ne fait pas partie de l’Increment."],
+ ["Oui, en allégeant la Definition of Done juste pour ce Sprint.",0,[0,-1,-2],"La qualité ne doit pas diminuer pendant le Sprint."]],
+ h:"Que dit la Definition of Done ?",
+ x:"Scrum Guide : si un élément ne respecte pas la Definition of Done, il ne peut être ni livré ni présenté à la Sprint Review. Il retourne au Product Backlog.",src:"sg"},
+{m:"m4",who:"lea",t:"Un Increment est prêt dès mercredi. Doit-on attendre la Sprint Review pour le livrer aux utilisateurs ?",ch:[
+ ["Non : on peut livrer un Increment avant la fin du Sprint.",1,null,""],
+ ["Oui, il faut toujours attendre la Review.",0,null,"La Review n’est pas une porte de livraison."],
+ ["Oui, et même attendre la fin du projet.",0,null,"Livrer tôt et souvent est au cœur de l’agilité."]],
+ h:"La Review est-elle une étape obligatoire avant de livrer ?",
+ x:"Scrum Guide : plusieurs Increments peuvent être créés pendant un Sprint et livrés avant sa fin. La Sprint Review ne doit jamais être vue comme une porte pour libérer de la valeur.",src:"sg"},
+{m:"m4",who:"ines",t:"En plein Sprint, je découvre qu’il manque une tâche technique pour atteindre le Sprint Goal.",ch:[
+ ["L’ajouter au Sprint Backlog : les Developers le mettent à jour au fil de ce qu’ils apprennent.",1,[1,1,1],"Le plan reste fidèle à la réalité."],
+ ["Attendre le prochain Sprint Planning.",0,[-1,0,-1],"Le Sprint Goal serait menacé pour rien."],
+ ["Demander l’autorisation au sponsor.",0,[0,-1,0],"Le Sprint Backlog appartient aux Developers."]],
+ h:"À qui appartient le Sprint Backlog ?",
+ x:"Scrum Guide : le Sprint Backlog est un plan fait par et pour les Developers. Il est visible et mis à jour tout au long du Sprint, à mesure qu’ils en apprennent plus.",src:"sg"},
+{m:"m4",who:"ava",t:"Le raffinement du Product Backlog (découper, préciser, estimer les éléments), c’est…",ch:[
+ ["Une activité continue, pas un événement Scrum.",1,null,""],
+ ["Un sixième événement Scrum à durée fixe.",0,null,"Scrum compte 5 événements : Sprint, Planning, Daily, Review, Retrospective."],
+ ["Une tâche réservée au Scrum Master.",0,null,"Les Developers dimensionnent les éléments, la PO les précise et les ordonne."],
+ ["Une étape faite une seule fois au début du projet.",0,null,"Le backlog évolue en permanence."]],
+ h:"Ce n’est pas dans la liste des 5 événements.",
+ x:"Scrum Guide : le raffinement est une activité continue qui ajoute des détails aux éléments (description, ordre, taille). Les Developers sont responsables du dimensionnement.",src:"sg"},
+{m:"m4",who:"karim",t:"Votre Scrum Board n’a pas été mis à jour depuis une semaine. Quel pilier de Scrum est le plus atteint ?",ch:[
+ ["La transparence.",1,null,""],
+ ["L’adaptation.",0,null,"Elle souffre ensuite, mais le premier pilier touché est la visibilité du travail."],
+ ["Le courage.",0,null,"C’est une des 5 valeurs de Scrum, pas un pilier."],
+ ["L’engagement.",0,null,"C’est aussi une valeur, pas un pilier."]],
+ h:"Les 3 piliers : transparence, inspection, adaptation.",
+ x:"Scrum Guide : l’empirisme repose sur 3 piliers, transparence, inspection et adaptation. Sans transparence, l’inspection devient trompeuse. Les 5 valeurs sont engagement, focus, ouverture, respect et courage.",src:"sg"},
+/* M5 : pratiques complémentaires */
+{m:"m5",cp:1,who:"lea",t:"Laquelle est une user story bien formulée ?",ch:[
+ ["En tant qu’étudiant, je veux un quiz de 5 questions après chaque fiche afin de vérifier que j’ai compris.",1,null,""],
+ ["Créer la table SQL des quiz.",0,null,"C’est une tâche technique : on ne voit ni l’utilisateur ni le bénéfice."],
+ ["En tant qu’utilisateur, je veux que l’appli soit bien.",0,null,"Trop vague : ni testable, ni estimable."]],
+ h:"Format : en tant que…, je veux…, afin de…",
+ x:"Pratique complémentaire : une user story suit souvent le format « En tant que [rôle], je veux [action] afin de [bénéfice] ». Le Scrum Guide parle seulement d’éléments du Product Backlog, sans imposer ce format.",src:"aa"},
+{m:"m5",cp:1,who:"tom",t:"Story suivante : « Gérer toute la plateforme de révision ». On l’estime à… 100 points ?",ch:[
+ ["La découper en stories plus petites, chacune avec une valeur testable.",1,[1,1,1],"Des stories petites sont plus simples à estimer et à livrer."],
+ ["Garder une seule grosse story pour aller plus vite.",0,[-1,0,-1],"Trop grosse : impossible à finir dans un Sprint."],
+ ["La confier au plus rapide de l’équipe.",0,[-1,-1,0],"Ça ne règle pas le problème de taille."]],
+ h:"Pense au critère INVEST.",
+ x:"Pratique complémentaire : INVEST (Bill Wake) décrit une bonne story : Indépendante, Négociable, porteuse de Valeur, Estimable, Small (petite) et Testable.",src:"aa"},
+{m:"m5",cp:1,who:"ines",t:"Planning Poker : Tom a montré 2 et moi 13 pour la même story. Que fait-on ?",ch:[
+ ["Chacun explique son raisonnement, puis toute l’équipe revote.",1,[0,1,1],"L’écart révèle souvent un risque ou un malentendu."],
+ ["On prend la moyenne : 7,5.",0,[0,0,-1],"On perd l’information la plus précieuse de l’écart."],
+ ["On garde l’estimation de la personne la plus expérimentée.",0,[0,-1,0],"L’estimation est collective."]],
+ h:"Le Planning Poker vise la discussion, pas le calcul.",
+ x:"Pratique complémentaire : au Planning Poker, chacun révèle sa carte en même temps ; les estimations extrêmes s’expliquent, puis on revote jusqu’à converger.",src:"aa"},
+{m:"m5",cp:1,who:"karim",t:"L’équipe A fait 40 points par Sprint, la vôtre 25. Vous êtes moins bons ?",ch:[
+ ["Non : les story points sont une mesure relative propre à chaque équipe, on ne compare pas les vélocités entre équipes.",1,null,""],
+ ["Oui, on doit viser 40 points au prochain Sprint.",0,null,"Gonfler les estimations pour faire du chiffre rend la vélocité inutile."],
+ ["Oui, on va convertir les points en heures pour comparer.",0,null,"Les points mesurent l’effort relatif, pas des heures."]],
+ h:"Un point d’une équipe vaut-il un point d’une autre ?",
+ x:"Pratique complémentaire : les story points estiment l’effort relatif (complexité, incertitude). La vélocité sert à une équipe pour planifier, pas à comparer des équipes. Ce n’est pas un élément du Scrum Guide.",src:"aa"},
+{m:"m5",cp:1,who:"lea",t:"Sans paiement en ligne, notre produit n’a aucun sens. En MoSCoW, cette fonctionnalité est…",ch:[
+ ["Must have.",1,null,""],
+ ["Should have.",0,null,"Important, mais le produit pourrait sortir sans."],
+ ["Could have.",0,null,"Un bonus si on a le temps."],
+ ["Won’t have (this time).",0,null,"Explicitement exclu pour cette fois."]],
+ h:"Indispensable, sans négociation possible.",
+ x:"Pratique complémentaire (DSDM) : MoSCoW classe les besoins en Must have (indispensable), Should have (important), Could have (souhaitable) et Won’t have this time (pas cette fois).",src:"ds"},
+{m:"m5",cp:1,who:"ines",t:"Notre colonne « En cours » est limitée à 3 cartes et elle est pleine. Je viens de finir ma tâche. Que faire ?",ch:[
+ ["Aider à terminer ou débloquer une carte en cours avant d’en commencer une nouvelle.",1,[1,1,1],"Arrêter de commencer, commencer à finir."],
+ ["Commencer une nouvelle carte quand même.",0,[-1,0,-1],"Dépasser la limite crée du travail commencé jamais fini."],
+ ["Augmenter la limite à 10.",0,[-1,-1,0],"La limite perd tout son sens."]],
+ h:"Le Kanban limite le travail en cours (WIP).",
+ x:"Kanban Guide : limiter le travail en cours (WIP) améliore le flux. On mesure notamment le WIP, le débit, l’âge des éléments et le temps de cycle.",src:"ka"},
+{m:"m5",cp:1,who:"ava",t:"Après trois semaines, l’équipe se dispute souvent sur les choix et les rôles. Selon Tuckman, elle est en phase…",ch:[
+ ["Storming.",1,null,""],
+ ["Forming.",0,null,"C’est la phase de découverte, plutôt polie."],
+ ["Norming.",0,null,"Les règles sont acceptées, les tensions baissent."],
+ ["Performing.",0,null,"L’équipe est autonome et efficace."]],
+ h:"La deuxième phase, celle des tensions.",
+ x:"Modèle de Tuckman (1965) : forming, storming, norming, performing. Le storming est normal ; le Scrum Master aide l’équipe à le traverser.",src:"tu"},
+/* M6 : imprévus */
+{m:"m6",al:1,who:"karim",t:"Imprévu ! En plein Sprint, je veux un classement des joueurs. Ajoutez-le tout de suite au Sprint.",ch:[
+ ["L’adresser à Léa, la PO : elle l’ajoute au Product Backlog et l’ordonne, sans mettre en danger le Sprint Goal.",1,[1,1,1],"Le changement est accueilli, le Sprint reste maîtrisé."],
+ ["Les Developers l’ajoutent tout de suite au Sprint en cours.",0,[-1,-1,-1],"Un changement non négocié met en danger le Sprint Goal."],
+ ["Refuser : le client n’a pas son mot à dire.",0,[-2,0,0],"Le changement est bienvenu, mais il passe par la PO et le Product Backlog."]],
+ h:"Pendant le Sprint, rien ne doit menacer le Sprint Goal.",
+ x:"Scrum Guide : pendant le Sprint, aucun changement ne doit mettre en danger le Sprint Goal ; le périmètre peut être clarifié et renégocié avec le Product Owner. Principe agile : accueillir les changements de besoins.",src:"sg"},
+{m:"m6",al:1,who:"tom",t:"Au Daily, je signale que je suis bloqué depuis deux jours : pas d’accès au serveur de test.",ch:[
+ ["Le Scrum Master aide à lever l’obstacle tout de suite.",1,[1,2,0],"L’obstacle est traité dès qu’il apparaît."],
+ ["On en parlera à la rétrospective.",0,[-1,-1,0],"Trop tard : l’obstacle se traite tout de suite."],
+ ["Tom se débrouille seul.",0,[-1,-2,0],"Le blocage d’un membre est celui de toute l’équipe."]],
+ h:"Un rôle sert l’équipe en faisant tomber les obstacles.",
+ x:"Scrum Guide : le Scrum Master sert la Scrum Team en faisant lever les obstacles à son avancement.",src:"sg"},
+{m:"m6",al:1,who:"lea",t:"Mi-Sprint : on ne finira pas tous les éléments prévus, mais le Sprint Goal reste atteignable.",ch:[
+ ["Renégocier le périmètre avec la PO en gardant le Sprint Goal.",1,[1,1,1],"L’objectif est tenu, la qualité aussi."],
+ ["Baisser la qualité pour tout finir.",0,[0,-1,-2],"La qualité ne doit pas diminuer pendant le Sprint."],
+ ["Prolonger le Sprint d’une semaine.",0,[-1,-1,0],"La durée d’un Sprint est fixe."]],
+ h:"Le Sprint Goal est fixe, le détail du périmètre peut bouger.",
+ x:"Scrum Guide : pendant le Sprint, la qualité ne diminue pas, et le périmètre peut être clarifié et renégocié avec le Product Owner à mesure que l’on apprend.",src:"sg"},
+{m:"m6",al:1,who:"karim",t:"Le dépôt final approche : sautez les tests, on verra après.",ch:[
+ ["Garder la Definition of Done : on livre moins de fonctionnalités, mais elles marchent.",1,[1,1,2],"Ce qui est livré est fiable."],
+ ["Supprimer tous les tests.",0,[-1,0,-2],"Les bugs arriveront chez les utilisateurs."],
+ ["Garder les tests, mais ne pas corriger les bugs trouvés.",0,[-1,-1,-1],"Tester sans corriger ne sert à rien."]],
+ h:"L’engagement de l’Increment.",
+ x:"Scrum Guide : la Definition of Done garantit la qualité de l’Increment. Principe agile : une attention continue à l’excellence technique et à une bonne conception renforce l’agilité.",src:"sg"},
+{m:"m6",who:"ines",t:"Les testeurs d’une autre équipe ne comprennent pas nos messages d’erreur. Que fait-on de ce retour ?",ch:[
+ ["La PO l’ajoute au Product Backlog, l’ordonne, et on le traite dans un prochain Increment.",1,[2,1,1],"Inspection, puis adaptation."],
+ ["On l’ignore : nous, on comprend.",0,[-2,0,-1],"Le produit est fait pour ses utilisateurs, pas pour l’équipe."],
+ ["On refait toute l’appli à zéro.",0,[-1,-2,0],"Disproportionné : on adapte par petits pas."]],
+ h:"Les retours des utilisateurs alimentent un artefact.",
+ x:"Scrum Guide : les retours des parties prenantes permettent d’ajuster le Product Backlog. C’est l’empirisme : inspecter, puis adapter.",src:"sg"},
+{m:"m6",who:"tom",t:"Rétro : on a listé 8 idées d’amélioration. On les applique toutes au prochain Sprint ?",ch:[
+ ["Choisir les une ou deux plus utiles et les ajouter au Sprint Backlog suivant.",1,[0,1,2],"Peu de changements à la fois, mesurables."],
+ ["Toutes, d’un coup.",0,[0,-1,-1],"Trop de changements à la fois : impossible de savoir ce qui a marché."],
+ ["Aucune : les noter suffit.",0,[0,-1,-1],"Une rétro sans action ne change rien."]],
+ h:"Mieux vaut peu d’actions, mais réellement appliquées.",
+ x:"Scrum Guide : la Scrum Team identifie les changements les plus utiles ; les plus impactants sont traités au plus vite et peuvent être ajoutés au Sprint Backlog du Sprint suivant.",src:"sg"}
+];
+
+/* ---------- Méta Jira ---------- */
+const EC=["#8F7EE7","#388BFF","#2ABB7F","#F38A3F","#E2483D","#1D9AAA"];
+M.forEach((m,i)=>{m.c=EC[i];m.key="EPIC-"+(i+1)});
+const K=["Le sponsor exige 80 pages de specs","Retrouver une valeur du Manifeste","Travailler la nuit avant la démo ?","Coder un admin « au cas où »","Mesurer l’avancement",
+"Qui ordonne le Product Backlog ?","Le Scrum Master doit-il assigner ?","Trois Product Owners ?","Qui crée le plan du Sprint ?","Une équipe de 15 personnes",
+"Durée d’un Sprint","Un Daily de 45 minutes","Résultat du Sprint Planning","Une Review en diaporama","Sauter la rétrospective ?","Annuler un Sprint","Ordonner les événements",
+"Engagement de l’Increment","Fonction non testée à la Review","Livrer avant la Review ?","Tâche manquante en plein Sprint","Le raffinement du backlog","Board pas à jour",
+"Bien rédiger une user story","Une story à 100 points","Écart au Planning Poker","Comparer les vélocités","Prioriser le paiement (MoSCoW)","Colonne WIP pleine","Disputes dans l’équipe",
+"Nouvelle demande en plein Sprint","Bloqué depuis deux jours","Tout ne sera pas fini","Sauter les tests ?","Messages d’erreur incompris","8 idées en rétro"];
+Q.forEach((q,i)=>{const sc=q.type==="order"||(q.ch&&q.ch.some(c=>c[2]));q.id="q"+i;q.key="SQ-"+(i+1);q.k=K[i]||q.t;q.pts=q.type==="order"||q.al?5:sc?3:2;q.ty=q.al?"inc":sc?"story":"task";q.pr=q.al?"hi":q.cp?"med":"high"});
+const QM=Object.fromEntries(Q.map(q=>[q.id,q])),EM=Object.fromEntries(M.map(m=>[m.id,m]));
+const byM=id=>Q.filter(q=>q.m===id).map(q=>q.id);
+const TN={story:"Story",task:"Tâche",inc:"Incident"},PN={hi:"Très haute",high:"Haute",med:"Moyenne"};
+const LV=[[0,"Stagiaire agile"],[400,"Developer junior"],[1000,"Developer"],[1800,"Developer senior"],[2800,"Scrum Master"],[4000,"Product Owner"],[5500,"Coach agile"]];
+const lvl=x=>{let i=0;LV.forEach((l,j)=>{if(x>=l[0])i=j});return i};
+/* ---------- Icônes ---------- */
+const I={
+ board:'<svg viewBox="0 0 24 24"><path d="M4 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm6 0h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm6 0h4a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M4 5h2v2H4zm4 0h12v2H8zM4 11h2v2H4zm4 0h12v2H8zm-4 6h2v2H4zm4 0h12v2H8z"/></svg>',
+ chart:'<svg viewBox="0 0 24 24"><path d="M4 20h16v2H2V3h2zm2-3V10h3v7zm5 0V6h3v11zm5 0v-5h3v5z"/></svg>',
+ user:'<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5 0 2 1 3.5 2.5 3.5C11 8 11 5 12 2z"/></svg>',
+ search:'<svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>',
+ chev:'<svg viewBox="0 0 24 24"><path d="m7 9 5 5 5-5 1.4 1.4L12 16.8l-6.4-6.4z"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="m9 16.2-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
+ loop:'<svg viewBox="0 0 24 24"><path d="M12 4V1L7 5.5 12 10V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24"><path d="M7 3h10v2h4v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 15.9V18h4v3H7v-3h4v-2.1A5 5 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h4zm0 4H5v1a2 2 0 0 0 2 2zm10 0v3a2 2 0 0 0 2-2V7z"/></svg>',
+ eye:'<svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4 10 7-1 3-5 7-10 7S3 15 2 12c1-3 5-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>'
+};
+const TYG={story:'<svg viewBox="0 0 12 12"><path d="M3 1.5h6v9L6 8.5 3 10.5z"/></svg>',task:'<svg viewBox="0 0 12 12"><path d="m4.8 8.6-2.4-2.4 1-1 1.4 1.4 3.8-3.8 1 1z"/></svg>',inc:'<svg viewBox="0 0 12 12"><path d="M5.2 2h1.6v5H5.2zm0 6h1.6v1.6H5.2z"/></svg>'};
+const EG=['<svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zm16 0h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>','<svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 13c-4 0-7 2-7 5v2h14v-2c0-3-3-5-7-5zm8 0c-.6 0-1.2 0-1.7.2 1.6 1.1 2.7 2.7 2.7 4.8v2h6v-2c0-3-3-5-7-5z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.4 5H22l-3.5 4L15 9h2.2A6 6 0 0 0 6 12H4a8 8 0 0 1 8-8zm-6.5 7L9 15H6.8A6 6 0 0 0 18 12h2a8 8 0 0 1-15.4 3H2z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.6 8 12 11.7 5.4 8zM5 9.7l6 3.3v6.6l-6-3.3zm8 9.9V13l6-3.3v6.6z"/></svg>','<svg viewBox="0 0 24 24"><path d="M5 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 4v2h3V7zm0 4v6h3v-6zM18 6l3 1v12a2 2 0 0 1-2 2h-2a3 3 0 0 0 1-2z"/></svg>','<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'];
+const ty=t=>`<span class="ty ty-${t}" title="${TN[t]}">${TYG[t]}</span>`;
+const pr=p=>`<span class="pr" title="Priorité ${PN[p]}">${p==="med"?'<svg viewBox="0 0 16 16"><path d="M3 5h10v2H3zm0 4h10v2H3z" fill="#E2B203"/></svg>':p==="hi"?'<svg viewBox="0 0 16 16"><path d="M8 2 3 7l1.4 1.4L8 4.8l3.6 3.6L13 7zm0 5-5 5 1.4 1.4L8 9.8l3.6 3.6L13 12z" fill="#E2483D"/></svg>':'<svg viewBox="0 0 16 16"><path d="M8 4 3 9l1.4 1.4L8 6.8l3.6 3.6L13 9z" fill="#F38A3F"/></svg>'}</span>`;
+const LZ={todo:"À faire",prog:"En cours",review:"À revoir",done:"Terminé"};
+const loz=s=>`<span class="loz ${s}">${LZ[s]}</span>`;
+const stars=(n,big)=>`<span class="${big?"bigstars":"stars"}" aria-label="${n} étoile${n>1?"s":""} sur 3">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${big&&i<=n?"pop":""}" style="animation-delay:${i*.18}s"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z" fill="${i<=n?"#F5A623":"none"}" stroke="${i<=n?"#F5A623":"currentColor"}" stroke-width="1.6" stroke-linejoin="round" opacity="${i<=n?1:.4}"/></svg>`).join("")}</span>`;
+const logo='<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#0C66E4"/><path d="M10 10h5v16h-5zm6 0h5v10h-5zm6 0h4v6h-4z" fill="#fff"/><circle cx="24" cy="25" r="4" fill="#F5841F"/></svg>';
+function av(k){const p=P[k];return`<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="${p.c}"/><path d="M13 72c2-13 11-19 23-19s21 6 23 19z" fill="#1a1a1f"/><path d="M30 50h12v6H30z" fill="${p.s}"/>${p.l?`<path d="M20 35c0-14 7-21 16-21s16 7 16 21v15H20z" fill="${p.h}"/>`:""}<circle cx="36" cy="34" r="13" fill="${p.s}"/><path d="M23 32c0-10 6-15 13-15s13 5 13 15c-4-5-8-7-13-7s-9 2-13 7z" fill="${p.h}"/><circle cx="31" cy="35" r="1.7" fill="#1a1a1f"/><circle cx="41" cy="35" r="1.7" fill="#1a1a1f"/><path d="M31 40c3 3 7 3 10 0" stroke="#1a1a1f" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>`}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const src=k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
+const fr=n=>String(n).replace(".",",");
+/* ---------- Badges ---------- */
+const BD=[
+ {id:"first",n:"Premier ticket",d:"Passe ton premier ticket en Terminé.",i:"check",c:"#22A06B"},
+ {id:"combo3",n:"En rythme",d:"Enchaîne 3 bonnes réponses.",i:"flame",c:"#F5841F"},
+ {id:"combo5",n:"Flow parfait",d:"Enchaîne 5 bonnes réponses.",i:"flame",c:"#E2483D"},
+ {id:"fast",n:"Daily éclair",d:"Bonne réponse en moins de 5 secondes.",i:"bolt",c:"#E2B203"},
+ {id:"perfect",n:"Sprint sans faute",d:"Termine un sprint à 100 %.",i:"star",c:"#F5A623"},
+ {id:"nohint",n:"Autonome",d:"Termine un sprint sans indice.",i:"eye",c:"#1D9AAA"},
+ {id:"comeback",n:"Amélioration continue",d:"Corrige un ticket « À revoir ».",i:"loop",c:"#388BFF"},
+ {id:"daily",n:"Rituel quotidien",d:"Termine le défi du jour.",i:"bolt",c:"#F38A3F"},
+ {id:"epic",n:"Epic bouclée",d:"Passe tous les tickets d’une epic en Terminé.",i:"list",c:"#8F7EE7"},
+ {id:"all",n:"Definition of Done",d:"Passe les 36 tickets en Terminé.",i:"trophy",c:"#0C66E4"}
+];
+const hex=(b,on=true)=>`<span class="hex" style="--c:${b.c};${on?`background:${b.c}`:""}">${I[b.i]}</span>`;
+/* ---------- État ---------- */
+const KEY="sprintquest-v2";
+const fresh=()=>({name:"",seen:false,xp:0,res:{},best:{},badges:[],stats:{ans:0,ok:0,combo:0,fast:null},hist:[],last:null,daily:null});
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.res&&d.stats)return Object.assign(fresh(),d)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),R=null,view="board",drawer=null,filt={ep:"all",q:"",rev:false},confirmReset=false,openEp={},flashId=null;
+const app=document.getElementById("app");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const cm=c=>c>=5?2:c>=3?1.5:1;
+function status(id){if(R&&!R.fin&&R.ids.includes(id)&&!R.log.some(l=>l.id===id))return"prog";const r=S.res[id];return r?r.st:"todo"}
+const cnt=ids=>{const o={done:0,review:0,todo:0,prog:0,dp:0,tp:0};ids.forEach(id=>{const s=status(id);o[s]++;o.tp+=QM[id].pts;if(s==="done")o.dp+=QM[id].pts});return o};
+const seg=c=>{const n=c.done+c.review+c.todo+c.prog;return`<span class="seg" title="${c.done} terminés, ${c.review} à revoir, ${c.todo+c.prog} à faire"><i style="width:${c.done/n*100}%;background:var(--green)"></i><i style="width:${c.review/n*100}%;background:var(--red)"></i><i style="width:${c.prog/n*100}%;background:var(--blue)"></i></span>`};
+function dailyIds(){let s=[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))%2147483647,7)||1;const out=[];while(out.length<5){s=s*16807%2147483647;const id=Q[s%Q.length].id;if(!out.includes(id))out.push(id)}return out}
+/* ---------- Effets ---------- */
+const cv=document.getElementById("fx");
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext("2d");const ps=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*15-5,r:Math.random()*7+5,c:EC[Math.random()*EC.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));let t=0;const f=()=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.38;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<160)requestAnimationFrame(f);else x.clearRect(0,0,W,H)};f()}
+function toast(t,s,b){const box=document.getElementById("toasts");const d=document.createElement("div");d.className="toast";d.innerHTML=`${hex(b||BD[0])}<div><b>${t}</b><span>${s}</span></div>`;box.appendChild(d);setTimeout(()=>d.classList.add("out"),3400);setTimeout(()=>d.remove(),3900)}
+function unlock(id){if(S.badges.includes(id))return;S.badges.push(id);const b=BD.find(x=>x.id===id);toast("Badge débloqué : "+b.n,b.d,b);if(R)R.nb.push(id)}
+const md=document.getElementById("modal");
+function modal(h){md.innerHTML=h?`<div class="mback"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`:"";const f=md.querySelector("input,button");if(f)f.focus()}
+function levelUp(i){modal(`<div class="lvup"><span class="lvn">${i+1}</span><h2>Niveau ${i+1} atteint</h2><p class="mut">Tu es maintenant <b>${LV[i][1]}</b>. Continue à faire avancer tes tickets !</p><div class="acts"><button class="btn pri" data-closemodal>Continuer</button></div></div>`);confetti()}
+function onboarding(){modal(`<div class="crew">${Object.keys(P).map(k=>av(k)).join("")}</div><h2>Bienvenue dans l’équipe StudyBuddy</h2><p class="mut">Tu rejoins un vrai projet Scrum. Chaque situation est un ticket à faire passer en Terminé.</p><ol><li>Choisis une epic et démarre le sprint.</li><li>Réponds vite et enchaîne les bonnes réponses : le chrono et le combo multiplient tes XP.</li><li>Lis chaque correction : elle explique la règle et cite sa source.</li><li>Un ticket raté passe « À revoir » : rejoue-le jusqu’à tout passer en Terminé.</li></ol><label class="fld" for="oname">Ton pseudo<input id="oname" maxlength="24" placeholder="Ex. Mouad" value="${esc(S.name)}"></label><div class="acts"><button class="btn pri" data-onb>C’est parti</button></div>`)}
+/* ---------- Coquille ---------- */
+function side(){const dd=S.daily===today(),li=lvl(S.xp),nav=[["board","Tableau",I.board],["backlog","Backlog",I.list],["reports","Rapports",I.chart],["profile","Profil et badges",I.user]];const cur=view==="play"||view==="review"?"board":view;
+ return`<aside class="side"><div class="proj">${logo}<div><b>Sprint Quest</b><span>Projet Scrum · B3</span></div></div><p class="sl">Planification</p>${nav.map(n=>`<button class="nav ${cur===n[0]?"on":""}" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join("")}
+ <div class="dcard">${I.bolt}<b>Défi du jour</b><span>${dd?"Relevé ! Reviens demain pour un nouveau tirage.":"5 tickets tirés au hasard parmi tout le projet."}</span><button class="btn pri sm" data-daily>${dd?"Rejouer":"Relever le défi"}</button></div>
+ <div class="lcard"><b>${esc(S.name||"Joueur")}</b><span class="mut">Niveau ${li+1} · ${LV[li][1]}</span></div></aside>`}
+function topbar(){const li=lvl(S.xp),a=LV[li][0],b=LV[li+1]?LV[li+1][0]:a,p=b>a?(S.xp-a)/(b-a)*100:100;
+ return`<header class="tb">${view==="board"||view==="backlog"?`<label class="search">${I.search}<input id="q" type="search" placeholder="Rechercher un ticket" value="${esc(filt.q)}" aria-label="Rechercher un ticket"></label>`:""}<span class="sp"></span><span class="streak ${R&&!R.fin&&R.combo>=3?"hot":""}" title="Record de combo">${I.flame}${S.stats.combo}</span><button class="lvpill" data-nav="profile" aria-label="Profil, niveau ${li+1}"><span class="lvn">${li+1}</span><span class="lvt"><b>${LV[li][1]}</b><span class="xb"><i style="width:${p}%"></i></span></span><span class="xpn">${S.xp} XP</span></button></header>`}
+function tabs(){const cur=view==="play"||view==="review"?"board":view;const t=[["board","Tableau",I.board],["backlog","Backlog",I.list],["daily","Défi",I.bolt],["reports","Rapports",I.chart],["profile","Profil",I.user]];return`<nav class="tabs">${t.map(x=>`<button class="tab ${cur===x[0]?"on":""}" ${x[0]==="daily"?"data-daily":`data-nav="${x[0]}"`}>${x[2]}<span>${x[1]}</span></button>`).join("")}</nav>`}
+const resumeBanner=()=>R&&!R.fin&&view!=="play"?`<div class="banner">${I.play.replace("<svg",'<svg style="width:20px;height:20px;fill:var(--blue)"')}<b>Sprint en cours : ${esc(R.label)} (ticket ${R.i+1} sur ${R.ids.length})</b><button class="btn pri sm" data-resume>Reprendre</button><button class="btn sub sm" data-abandon>Abandonner</button></div>`:"";
+/* ---------- Tableau ---------- */
+function card(q){return`<button class="card${flashId===q.id?" flash":""}" data-open="${q.id}"><span class="sum">${q.k}</span><span><span class="ep" style="--c:${EM[q.m].c}"><span class="dot" style="background:${EM[q.m].c}"></span>${EM[q.m].n}</span></span><span class="cb">${ty(q.ty)}<span class="key">${q.key}</span><span class="sp"></span><span class="pts" title="Story points">${q.pts}</span>${pr(q.pr)}<span class="mini" title="${P[q.who].n}">${av(q.who)}</span></span></button>`}
+const match=q=>(filt.ep==="all"||q.m===filt.ep)&&(!filt.rev||status(q.id)==="review")&&(!filt.q||(q.k+" "+q.key+" "+q.t).toLowerCase().includes(filt.q.toLowerCase()));
+function ecard(m){const ids=byM(m.id),c=cnt(ids),pc=Math.round(c.done/ids.length*100),i=M.indexOf(m);return`<div class="ecard"><div class="eh"><span class="etile" style="background:${m.c}">${EG[i]}</span><span class="ering" style="--p:${pc};--c:${m.c}" title="${pc} % terminé"><span>${pc}%</span></span></div><span class="ek">${m.key}${stars(S.best[m.id]||0)}</span><h3>${m.t}</h3><p>${m.s}</p><div class="ef"><span>${c.done}/${ids.length} terminés · ${c.tp} pts</span><button class="btn ${c.done===ids.length?"sub":"pri"} sm" data-start="${m.id}">${c.done===ids.length?"Rejouer":c.done||c.review?"Continuer":"Démarrer"}</button></div></div>`}
+function hero(){const li=lvl(S.xp),a=LV[li][0],b=LV[li+1]?LV[li+1][0]:a,p=b>a?(S.xp-a)/(b-a)*100:100,all=cnt(Q.map(q=>q.id)),nm=M.find(m=>cnt(byM(m.id)).done<byM(m.id).length)||M[0];
+ return`<section class="hero"><div class="hl"><span class="lvn">${li+1}</span><div><p class="hk">Salut ${esc(S.name||"recrue")} !</p><h1>${LV[li][1]}</h1><div class="hxp"><i style="width:${p}%"></i></div><p class="hs">${S.xp} XP${LV[li+1]?` · encore ${b-S.xp} XP pour devenir ${LV[li+1][1]}`:" · niveau maximum"}</p></div></div>
+ <div class="hst"><div><b>${all.done}/${Q.length}</b><span>tickets terminés</span></div><div><b>×${S.stats.combo}</b><span>record de combo</span></div><div><b>${S.badges.length}/${BD.length}</b><span>badges</span></div></div>
+ <div class="hcta"><span>Prochaine mission</span><b>${nm.t}</b><button class="btn pri" data-start="${nm.id}">${I.play} Lancer le sprint</button></div></section>`}
+function board(){const list=Q.filter(match),rv=Q.filter(q=>status(q.id)==="review").length;const C=[["todo","À faire"],["prog","En cours"],["review","À revoir"],["done","Terminé"]];
+ return`${resumeBanner()}<p class="crumb">Projets / Sprint Quest / Tableau</p>${hero()}
+ <div class="ph" style="margin-bottom:12px"><div><h2 class="h2" style="margin:0">Choisis ton sprint</h2></div><div class="phr">${rv?`<button class="btn" data-errors>${I.loop} Rejouer les ${rv} tickets à revoir</button>`:""}<button class="btn sub" data-daily>${I.bolt} Défi du jour</button></div></div><div class="estrip">${M.map(ecard).join("")}</div>
+ <div class="filters" role="group" aria-label="Filtres"><button class="fchip ${filt.ep==="all"?"on":""}" data-ep="all">Toutes les epics</button>${M.map(m=>`<button class="fchip ${filt.ep===m.id?"on":""}" data-ep="${m.id}"><span class="dot" style="background:${m.c}"></span>${m.n}</button>`).join("")}<button class="fchip ${filt.rev?"on":""}" data-rev>À revoir seulement</button></div>
+ <div class="cols">${C.map(([s,l])=>{const it=list.filter(q=>status(q.id)===s);return`<section class="bcol"><h3><i class="sdot" style="background:${{todo:"var(--mut)",prog:"var(--blue)",review:"var(--red)",done:"var(--green)"}[s]}"></i>${l} <span>${it.length}</span></h3><div class="bl">${it.map(card).join("")||`<p class="empty">${s==="prog"?"Démarre un sprint pour voir ses tickets ici.":"Aucun ticket"}</p>`}</div></section>`}).join("")}</div>`}
+function backlog(){return`${resumeBanner()}<div class="ph"><div><p class="crumb">Projets / Sprint Quest</p><h1>Backlog</h1></div><p class="mut" style="max-width:46ch">Chaque epic regroupe une notion du module. Ouvre un ticket pour voir sa description et sa correction.</p></div>
+ ${M.map(m=>{const qs=byM(m.id).map(i=>QM[i]).filter(match),c=cnt(byM(m.id)),o=openEp[m.id]!==false;return`<section class="bsec"><div class="bsh"><button class="chev ${o?"o":""}" data-tog="${m.id}" aria-label="Replier ou déplier ${m.t}" aria-expanded="${o}">${I.chev}</button><span class="dot" style="background:${m.c}"></span><b>${m.t}</b><span class="mut" style="font-size:13px">${m.key} · ${byM(m.id).length} tickets</span><span class="sp"></span>${seg(c)}<span class="pts" title="Points terminés sur total">${c.dp}/${c.tp}</span><button class="btn pri sm" data-start="${m.id}">Démarrer le sprint</button></div>${o?(qs.map(q=>`<button class="brow" data-open="${q.id}">${ty(q.ty)}<span class="key">${q.key}</span><span class="rs">${q.k}</span>${loz(status(q.id))}<span class="pts">${q.pts}</span>${pr(q.pr)}<span class="mini">${av(q.who)}</span></button>`).join("")||`<p class="empty" style="margin:10px">Aucun ticket ne correspond au filtre.</p>`):""}</section>`}).join("")}`}
+/* ---------- Rapports ---------- */
+function reports(){const all=cnt(Q.map(q=>q.id)),acc=S.stats.ans?Math.round(S.stats.ok/S.stats.ans*100):0,h=S.hist.slice(-8),mx=Math.max(1,...h.map(x=>x.c));
+ return`<div class="ph"><div><p class="crumb">Projets / Sprint Quest</p><h1>Rapports</h1></div></div>
+ <div class="kpis"><div class="kpi"><span>Tickets terminés</span><b>${all.done}/${Q.length}</b><small>${all.review} à revoir</small></div><div class="kpi"><span>Story points brûlés</span><b>${all.dp}/${all.tp}</b><small>${Math.round(all.dp/all.tp*100)} % du projet</small></div><div class="kpi"><span>Précision</span><b>${acc} %</b><small>${S.stats.ok} bonnes sur ${S.stats.ans}</small></div><div class="kpi"><span>Record de combo</span><b>×${S.stats.combo}</b><small>${S.stats.fast!=null?"Réponse la plus rapide : "+fr(S.stats.fast.toFixed(1))+" s":"Pas encore de réponse"}</small></div></div>
+ <div class="two"><div class="hcard"><h3>Vélocité des derniers sprints</h3>${h.length?`<div class="vel">${h.map((x,i)=>`<div class="vc" title="${esc(x.l)} : ${x.d} pts terminés sur ${x.c} engagés"><div class="vb"><i style="height:${x.c/mx*100}%;background:var(--sf3)"></i><i style="height:${x.d/mx*100}%;background:var(--green)"></i></div><span>S${S.hist.length-h.length+i+1}</span></div>`).join("")}</div><div class="leg"><span><i style="background:var(--sf3)"></i>Engagé</span><span><i style="background:var(--green)"></i>Terminé</span></div>`:`<p class="empty">Termine un sprint pour voir ta vélocité.</p>`}</div>
+ <div class="hcard"><h3>Burndown du dernier sprint${S.last?" : "+esc(S.last.l):""}</h3>${S.last?`<div class="burn tall" data-burn="last"></div><div class="leg"><span><i style="background:var(--mut)"></i>Idéal</span><span><i style="background:var(--blue)"></i>Points restants</span></div>`:`<p class="empty">Aucun sprint terminé pour l’instant.</p>`}</div></div>
+ <h2 class="h2">Progression par epic</h2><div class="hcard scroll"><table class="tbl"><thead><tr><th>Epic</th><th>Terminés</th><th>À revoir</th><th>À faire</th><th style="min-width:120px">Progression</th><th>Conseil</th></tr></thead><tbody>${M.map(m=>{const ids=byM(m.id),c=cnt(ids),p=Math.round(c.done/ids.length*100);return`<tr><td><span class="ep" style="--c:${m.c}"><span class="dot" style="background:${m.c}"></span>${m.n}</span></td><td class="n">${c.done}</td><td class="n">${c.review}</td><td class="n">${c.todo+c.prog}</td><td>${seg(c)}<small class="mut">${p} %</small></td><td style="font-size:13.5px">${p>=70?"Notion maîtrisée.":`Relis ${src(m.src)} <button class="link" data-train="${m.id}">S’entraîner</button>`}</td></tr>`}).join("")}</tbody></table></div>`}
+/* ---------- Profil ---------- */
+function profile(){const li=lvl(S.xp),a=LV[li][0],b=LV[li+1]?LV[li+1][0]:a,p=b>a?(S.xp-a)/(b-a)*100:100;
+ return`<div class="ph"><div><p class="crumb">Projets / Sprint Quest</p><h1>Profil et badges</h1></div></div>
+ <div class="prof"><div style="display:grid;gap:16px"><div class="hcard"><div class="pav"><span class="lvn">${li+1}</span><div><h2 style="font-size:22px">${esc(S.name||"Joueur")}</h2><p class="mut">${LV[li][1]} · ${S.xp} XP</p></div></div><div class="bigxp"><i style="width:${p}%"></i></div><p class="mut" style="font-size:13px">${LV[li+1]?`${b-S.xp} XP avant ${LV[li+1][1]}`:"Niveau maximum atteint"}</p><label class="fld" for="pname">Pseudo<input id="pname" maxlength="24" value="${esc(S.name)}"></label><div class="lvlist">${LV.map((l,i)=>`<div class="${i===li?"on":""}"><span>${i+1}. ${l[1]}</span><span>${l[0]} XP</span></div>`).join("")}</div></div>
+ <div class="hcard panel"><h3>Comment gagner des XP</h3><ul><li>Base : 50 XP + 20 XP par story point du ticket.</li><li>Combo : ×1,5 dès 3 bonnes réponses d’affilée, ×2 dès 5.</li><li>Vitesse : +40 XP dans le premier tiers du chrono, +20 XP dans le deuxième.</li><li>Indice : la base est divisée par deux.</li></ul></div>
+ <div class="hcard panel"><h3>Sources pédagogiques</h3><ul>${Object.keys(SRC).map(k=>`<li>${src(k)}</li>`).join("")}</ul><p class="mut" style="font-size:13px;margin-top:8px">Les tickets « Pratique complémentaire » ne font pas partie du Scrum Guide.</p></div>
+ <button class="btn sub" data-reset>${confirmReset?"Confirmer : effacer toute la progression ?":"Effacer ma progression"}</button></div>
+ <div class="hcard"><h3>Badges ${S.badges.length}/${BD.length}</h3><div class="badges">${BD.map(x=>{const on=S.badges.includes(x.id);return`<div class="badge ${on?"on":""}">${hex(x,on)}<b>${x.n}</b><span>${on?x.d:"Verrouillé : "+x.d.charAt(0).toLowerCase()+x.d.slice(1)}</span></div>`}).join("")}</div></div></div>`}
+/* ---------- Ticket ouvert ---------- */
+function drawerV(){if(!drawer)return"";const q=QM[drawer],s=status(q.id),m=EM[q.m],p=P[q.who],r=S.res[q.id];
+ return`<div class="ovl" data-close></div><aside class="drawer" role="dialog" aria-label="Ticket ${q.key}"><div class="dh"><span class="crumb">${m.key} / ${q.key}</span><button class="ib" data-close aria-label="Fermer">${I.x}</button></div><h2>${q.k}</h2><div class="dmeta">${ty(q.ty)} ${TN[q.ty]} ${loz(s)}</div>
+ <dl class="dl"><dt>Epic</dt><dd><span class="ep" style="--c:${m.c}"><span class="dot" style="background:${m.c}"></span>${m.t}</span></dd><dt>Story points</dt><dd><span class="pts">${q.pts}</span></dd><dt>Priorité</dt><dd>${pr(q.pr)} ${PN[q.pr]}</dd><dt>Rapporteur</dt><dd><span class="mini">${av(q.who)}</span>${p.n}, ${p.r}</dd><dt>Référentiel</dt><dd>${q.cp?"Pratique complémentaire":"Scrum et Agile"}</dd></dl>
+ <h3>Description</h3><p>${q.t}</p>${r?`<h3>Correction</h3><p>${q.x}</p><p class="mut" style="font-size:13px;margin-top:8px">Source : ${src(q.src)}</p>`:`<p class="hint">La correction se débloque quand tu joues ce ticket.</p>`}
+ <div class="acts"><button class="btn pri" data-one="${q.id}">${I.play} Jouer ce ticket</button><button class="btn" data-start="${q.m}">Jouer toute l’epic</button></div></aside>`}
+/* ---------- Partie ---------- */
+function start(ids,label,mid,daily){if(!ids.length){toast("Rien à rejouer","Tous ces tickets sont déjà terminés.",BD[0]);return}
+ const total=ids.reduce((a,id)=>a+QM[id].pts,0);
+ R={label,mid,daily:!!daily,ids,i:0,g:{v:60,e:60,q:60},dg:null,log:[],hint:false,usedHint:false,done:false,pick:null,sel:[],t0:Date.now(),el:0,combo:0,maxc:0,xp:0,gain:0,brk:null,total,burn:[total],nb:[],fin:false,
+  sh:ids.map(id=>{const q=QM[id];return shuffle(q.type==="order"?q.items.map((_,i)=>i):q.ch.map((_,i)=>i))})};
+ drawer=null;view="play";render();scrollTo(0,0)}
+const lim=q=>q.type==="order"?45:30;
+function hud(){const q=QM[R.ids[R.i]],L=[["v","Valeur client","#F38A3F"],["e","Moral de l’équipe","#E774BB"],["q","Qualité","#1D9AAA"]],rem=R.burn[R.burn.length-1];
+ return`<aside class="hud"><div class="hcard timer"><div class="ringw"><svg class="ring" viewBox="0 0 120 120"><circle class="rt" cx="60" cy="60" r="52"/><circle id="ring" class="rf" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="tc"><b id="tsec">${lim(q)}</b><span>sec</span></div></div><div><h3 style="margin:0 0 4px">Chrono</h3><p id="tbonus">Bonus vitesse : +40 XP</p></div></div>
+ <div class="hcard combo ${R.combo?"on":""} ${R.combo>=3?"hot":""}"><span class="fl">${I.flame}</span><div><b>Combo ×${fr(cm(R.combo))}</b><br><span>${R.combo} bonne${R.combo>1?"s":""} réponse${R.combo>1?"s":""} d’affilée</span></div><div class="cdots">${[1,2,3,4,5].map(i=>`<i class="${R.combo>=i?"on":""}"></i>`).join("")}</div></div>
+ <div class="hcard gs"><h3 style="margin:0">Santé du projet</h3>${L.map(([k,l,c])=>{const d=R.dg?R.dg[k]:0;return`<div class="g"><div><span>${l}</span><b>${R.g[k]}${d?`<span class="d ${d>0?"up":"dn"}">${d>0?"+":""}${d}</span>`:""}</b></div><span class="bar"><i style="width:${R.g[k]}%;background:${c}"></i></span></div>`}).join("")}</div>
+ <div class="hcard burnc"><h3>Burndown du sprint</h3><div class="burn" data-burn="run"></div><p class="mut" style="font-size:13px">${rem} pts restants sur ${R.total}</p></div>
+ <div class="hcard runxp"><span>XP de ce sprint</span><b>+${R.xp}</b></div></aside>`}
+function play(){const q=QM[R.ids[R.i]],p=P[q.who],order=R.sh[R.i],last=R.log[R.log.length-1];
+ const chips=(q.al?`<span class="chip al">Imprévu</span>`:"")+(q.cp?`<span class="chip cp">Pratique complémentaire</span>`:"");
+ let body;
+ if(q.type==="order"){const slots=q.items.map((_,i)=>{const v=R.sel[i];const st=R.done?(v===i?" good":" bad"):"";return`<button class="slot${v!=null?" full":""}${st}" data-slot="${i}" ${R.done||v==null?"disabled":""}><span class="k">${i+1}</span>${v!=null?q.items[v]:"Choisis un événement ci-dessous"}</button>`}).join("");
+  body=`<div class="slots">${slots}</div>${R.done?`<p class="mut" style="font-size:14px">Ordre correct : ${q.items.join(" → ")}</p>`:`<div class="pool">${order.filter(i=>!R.sel.includes(i)).map(i=>`<button data-pool="${i}">${q.items[i]}</button>`).join("")}</div>${R.sel.length?`<div class="acts">${R.sel.length===q.items.length?`<button class="btn pri" data-check>Valider l’ordre</button>`:""}<button class="btn sub" data-clear>Recommencer</button></div>`:""}`}`}
+ else body=`<div class="choices">${order.map((ci,n)=>{const c=q.ch[ci];let cls="";if(R.done)cls=c[1]?" good":ci===R.pick?" bad":" dim";return`<button class="ch${cls}" data-pick="${ci}" ${R.done?"disabled":""}><span class="k">${R.done&&c[1]?I.check.replace("<svg",'<svg style="width:16px;height:16px;fill:#fff"'):n+1}</span><span>${c[0]}${R.done&&(c[1]||ci===R.pick)&&c[3]?`<span class="fb">${c[3]}</span>`:""}</span></button>`}).join("")}</div>`;
+ const fb=R.done?`<div class="fbk ${last.ok?"ok":"ko"}" role="status">${last.ok&&R.gain?`<span class="xpf">+${R.gain} XP</span>`:""}<h3>${last.ok?"Bonne réponse !":"Pas tout à fait."} ${q.key} passe en ${loz(last.ok?"done":"review")}</h3>${R.brk?`<p class="brk">Base ${R.brk.base} · Combo ×${fr(R.brk.mult)} · Vitesse +${R.brk.sp} · Répondu en ${fr(R.el.toFixed(1))} s</p>`:""}<p>${q.x}</p><p class="s">Source : ${src(q.src)}</p></div><div class="acts"><button class="btn pri" data-next>${R.i+1<R.ids.length?"Ticket suivant":"Voir la Sprint Review"} <span class="mut" style="font-weight:500;color:inherit;opacity:.75">Entrée</span></button></div>`
+  :(R.hint?`<div class="hint"><b>Indice :</b> ${q.h}</div>`:`<div class="acts"><button class="btn sub" data-hint>Afficher un indice <span class="mut">(base −50 %)</span></button></div>`);
+ return`<div class="ph"><div><p class="crumb">Sprint Quest / Sprint actif</p><h1>${esc(R.label)}</h1></div><div class="phr"><span class="mut">Ticket ${R.i+1} sur ${R.ids.length}</span><button class="btn sub" data-pause>Mettre en pause</button></div></div>
+ <div class="rprog"><i style="width:${R.log.length/R.ids.length*100}%"></i></div>
+ <div class="play"><div class="pcard"><div class="pch">${ty(q.ty)}<span class="key">${q.key}</span><span class="pts" title="Story points">${q.pts} pts</span>${pr(q.pr)}<span class="ep" style="--c:${EM[q.m].c}"><span class="dot" style="background:${EM[q.m].c}"></span>${EM[q.m].n}</span>${chips}</div>
+ <div class="who">${av(q.who)}<div><b>${p.n}</b><span>${p.r}</span></div></div><p class="bubble">${q.t}</p>${body}${fb}</div>${hud()}</div>`}
+function answer(ok,fx){const q=QM[R.ids[R.i]];R.el=(Date.now()-R.t0)/1000;
+ const f=fx||(ok?[1,1,1]:[-1,-1,-1]);R.dg={v:f[0]*6,e:f[1]*6,q:f[2]*6};for(const k of["v","e","q"])R.g[k]=clamp(R.g[k]+R.dg[k]);
+ const prev=S.res[q.id],L=lim(q);let gain=0;
+ if(ok){R.combo++;R.maxc=Math.max(R.maxc,R.combo);const base=Math.round((50+q.pts*20)*(R.hint?.5:1)),mult=cm(R.combo),sp=R.el<=L/3?40:R.el<=L*2/3?20:0;gain=Math.round(base*mult)+sp;R.brk={base,mult,sp}}else{R.combo=0;R.brk=null}
+ S.res[q.id]={st:ok?"done":"review"};R.log.push({id:q.id,ok,xp:gain});R.done=true;R.gain=gain;R.xp+=gain;
+ S.stats.ans++;if(ok){S.stats.ok++;S.stats.combo=Math.max(S.stats.combo,R.combo);if(S.stats.fast==null||R.el<S.stats.fast)S.stats.fast=R.el}
+ R.burn.push(R.total-R.log.filter(l=>l.ok).reduce((a,l)=>a+QM[l.id].pts,0));
+ const ol=lvl(S.xp);S.xp+=gain;const nl=lvl(S.xp);
+ if(ok){unlock("first");if(R.combo>=3)unlock("combo3");if(R.combo>=5)unlock("combo5");if(R.el<5)unlock("fast");if(prev&&prev.st==="review")unlock("comeback");if(M.some(m=>byM(m.id).every(id=>S.res[id]&&S.res[id].st==="done")))unlock("epic");if(Q.every(x=>S.res[x.id]&&S.res[x.id].st==="done"))unlock("all")}
+ save();render();if(nl>ol)setTimeout(()=>levelUp(nl),700)}
+function next(){if(R.i+1<R.ids.length){R.i++;Object.assign(R,{done:false,hint:false,pick:null,sel:[],dg:null,gain:0,brk:null,t0:Date.now()});render();scrollTo(0,0);return}
+ const ok=R.log.filter(l=>l.ok).length,p=ok/R.log.length;R.fin=true;R.stars=p>=.9?3:p>=.7?2:p>=.5?1:0;
+ if(R.mid)S.best[R.mid]=Math.max(S.best[R.mid]||0,R.stars);
+ if(p===1&&R.ids.length>=3)unlock("perfect");if(!R.usedHint&&R.ids.length>=3)unlock("nohint");if(R.daily){S.daily=today();unlock("daily")}
+ S.hist.push({l:R.label,c:R.total,d:R.total-R.burn[R.burn.length-1]});S.hist=S.hist.slice(-20);
+ S.last={l:R.label,burn:R.burn,total:R.total,n:R.ids.length};save();view="review";render();scrollTo(0,0);if(R.stars>=2)setTimeout(confetti,300)}
+function review(){const ok=R.log.filter(l=>l.ok).length,n=R.log.length,mi=M.findIndex(m=>m.id===R.mid),nm=mi>=0?M[mi+1]:null,wrong=R.log.filter(l=>!l.ok).length,done=R.total-R.burn[R.burn.length-1];
+ const msg=R.stars===3?"Sprint Goal atteint : tu maîtrises cette notion.":R.stars===2?"Bon sprint ! Rejoue les tickets à revoir pour viser 3 étoiles.":R.stars===1?"Un début : lis les corrections puis rejoue.":"Relis la source de la notion, puis relance le sprint.";
+ return`<div class="ph"><div><p class="crumb">Sprint Quest / Sprint Review</p><h1>Sprint Review : ${esc(R.label)}</h1></div></div>
+ <div class="rv"><div class="hcard">${stars(R.stars,1)}<p class="score">${ok}/${n} tickets terminés</p><p class="mut" style="margin-top:8px">${msg}</p><div class="mk"><div><span>XP gagnés</span><b>+${R.xp}</b></div><div><span>Points brûlés</span><b>${done}/${R.total}</b></div><div><span>Meilleur combo</span><b>×${R.maxc}</b></div><div><span>Badges débloqués</span><b>${R.nb.length}</b></div></div>
+ ${R.nb.length?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${R.nb.map(id=>{const b=BD.find(x=>x.id===id);return`<span title="${b.n}">${hex(b)}</span>`}).join("")}</div>`:""}
+ <div class="acts">${wrong?`<button class="btn pri" data-retry>${I.loop} Rejouer les ${wrong} ticket${wrong>1?"s":""} à revoir</button>`:""}${nm?`<button class="btn ${wrong?"":"pri"}" data-start="${nm.id}">Sprint suivant : ${nm.t}</button>`:""}<button class="btn sub" data-nav="board">Retour au tableau</button></div></div>
+ <div class="hcard"><h3>Burndown</h3><div class="burn tall" data-burn="run"></div><div class="leg"><span><i style="background:var(--mut)"></i>Idéal</span><span><i style="background:var(--blue)"></i>Points restants</span></div></div></div>
+ <h2 class="h2">Rétrospective des tickets</h2>${R.log.map(l=>{const q=QM[l.id];return`<details class="rdet" ${l.ok?"":"open"}><summary>${ty(q.ty)}<span class="key">${q.key}</span><span class="rs">${q.k}</span>${loz(l.ok?"done":"review")}<span class="xpg">+${l.xp} XP</span></summary><div><p>${q.x}</p><p class="mut" style="font-size:13px;margin-top:6px">Source : ${src(q.src)}</p></div></details>`}).join("")}`}
+/* ---------- Graphique burndown ---------- */
+function drawBurn(el){const d=el.dataset.burn==="run"?(R&&{burn:R.burn,total:R.total,n:R.ids.length}):S.last;if(!d||!d.total){el.innerHTML="";return}
+ const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const ml=30,mr=10,mt=10,mb=24,w=W-ml-mr,h=H-mt-mb,x=i=>ml+w*i/d.n,y=v=>mt+h*(1-v/d.total);
+ let path=`M${x(0)},${y(d.burn[0])}`;for(let i=1;i<d.burn.length;i++)path+=`H${x(i)}V${y(d.burn[i])}`;const lx=x(d.burn.length-1),ly=y(d.burn[d.burn.length-1]);
+ const ticks=[0,Math.round(d.total/2),d.total];
+ el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Burndown : ${d.burn[d.burn.length-1]} points restants sur ${d.total}">${ticks.map(t=>`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="${ml-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join("")}<line x1="${x(0)}" y1="${y(d.total)}" x2="${x(d.n)}" y2="${y(0)}" stroke="var(--mut)" stroke-dasharray="4 4" stroke-width="1.5"/><path d="${path}V${y(0)}H${x(0)}Z" fill="var(--blue)" opacity=".12"/><path d="${path}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${lx}" cy="${ly}" r="5" fill="var(--blue)" stroke="var(--sf)" stroke-width="2"/><text x="${ml}" y="${H-6}">Début</text><text x="${W-mr}" y="${H-6}" text-anchor="end">${W<300?d.n:"Ticket "+d.n}</text></svg>`}
+const ro=new ResizeObserver(es=>es.forEach(e=>drawBurn(e.target)));
+/* ---------- Rendu ---------- */
+function render(){const a=document.activeElement,fid=a&&a.id&&a.tagName==="INPUT"?a.id:null,sel=fid?a.selectionStart:0;
+ const v=view==="play"?play():view==="review"?review():view==="backlog"?backlog():view==="reports"?reports():view==="profile"?profile():board();
+ app.innerHTML=`<div class="shell">${side()}<div class="main">${topbar()}<main class="content">${v}</main></div></div>${tabs()}${drawerV()}`;
+ if(fid){const n=document.getElementById(fid);if(n){n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
+ ro.disconnect();document.querySelectorAll("[data-burn]").forEach(el=>{ro.observe(el);drawBurn(el)});tick();flashId=null}
+function tick(){if(view!=="play"||!R)return;const q=QM[R.ids[R.i]],L=lim(q),el=R.done?R.el:(Date.now()-R.t0)/1000,left=Math.max(0,L-el);
+ const r=document.getElementById("ring"),s=document.getElementById("tsec"),b=document.getElementById("tbonus");if(!r)return;
+ r.setAttribute("stroke-dashoffset",(326.7*(1-left/L)).toFixed(1));r.style.stroke=left<L/3?"var(--red)":left<L*2/3?"#E2B203":"var(--blue)";
+ s.textContent=Math.ceil(left);b.textContent=R.done?`Répondu en ${fr(R.el.toFixed(1))} s`:el<=L/3?"Bonus vitesse : +40 XP":el<=L*2/3?"Bonus vitesse : +20 XP":"Plus de bonus vitesse, prends ton temps."}
+setInterval(tick,250);
+function go(v){view=v;drawer=null;confirmReset=false;try{if(["board","backlog","reports","profile"].includes(v)&&location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}render();scrollTo(0,0)}
+/* ---------- Événements ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]");if(!b)return;const d=b.dataset;
+ if("closemodal"in d){modal("");return}
+ if("onb"in d){const n=document.getElementById("oname");S.name=(n&&n.value.trim()).slice(0,24)||"";S.seen=true;save();modal("");render();return}
+ if(d.nav){go(d.nav);return}
+ if("close"in d){drawer=null;render();return}
+ if(d.open){drawer=d.open;render();return}
+ if(d.start){const m=EM[d.start];start(byM(m.id),m.t,m.id);return}
+ if(d.one){start([d.one],QM[d.one].key+" : "+QM[d.one].k,null);return}
+ if(d.train){const m=EM[d.train];start(byM(m.id).filter(i=>status(i)!=="done"),"Entraînement : "+m.n,null);return}
+ if("daily"in d){start(dailyIds(),"Défi du jour",null,true);return}
+ if("errors"in d){start(Q.filter(q=>status(q.id)==="review").map(q=>q.id),"Tickets à revoir",null);return}
+ if("retry"in d){start(R.log.filter(l=>!l.ok).map(l=>l.id),"Rejouer : "+R.label.replace(/^Rejouer : /,""),null);return}
+ if(d.ep){filt.ep=d.ep;render();return}
+ if("rev"in d){filt.rev=!filt.rev;render();return}
+ if(d.tog){openEp[d.tog]=openEp[d.tog]===false;render();return}
+ if("reset"in d){if(confirmReset){const n=S.name;S=fresh();S.name=n;S.seen=true;R=null;save();confirmReset=false;toast("Progression effacée","Tu repars de zéro.",BD[6])}else confirmReset=true;render();return}
+ if("resume"in d){if(!R.done)R.t0=Date.now();view="play";render();return}
+ if("abandon"in d){R=null;render();return}
+ if(!R)return;const q=QM[R.ids[R.i]];
+ if("pause"in d){go("board");return}
+ if(d.pick!=null&&!R.done){R.pick=+d.pick;answer(!!q.ch[R.pick][1],q.ch[R.pick][2]);return}
+ if("hint"in d){R.hint=true;R.usedHint=true;render();return}
+ if("next"in d){if(R.log[R.log.length-1].ok)flashId=q.id;next();return}
+ if(d.pool!=null){R.sel.push(+d.pool);render();return}
+ if(d.slot!=null&&!R.done){R.sel.splice(+d.slot,1);render();return}
+ if("clear"in d){R.sel=[];render();return}
+ if("check"in d){answer(R.sel.every((v,i)=>v===i),null);return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){filt.q=e.target.value;render()}else if(e.target.id==="pname"){S.name=e.target.value.slice(0,24);save();render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(md.innerHTML){modal("");return}if(drawer){drawer=null;render();return}}
+ if(md.innerHTML){if(e.key==="Enter"){const b=md.querySelector("[data-onb],[data-closemodal]");if(b)b.click()}return}
+ if(view!=="play"||!R||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const q=QM[R.ids[R.i]];
+ if(!R.done&&q.type!=="order"&&/^[1-9]$/.test(e.key)){const ci=R.sh[R.i][+e.key-1];if(ci!=null){R.pick=ci;answer(!!q.ch[ci][1],q.ch[ci][2])}}
+ else if(R.done&&(e.key==="Enter"||e.key==="ArrowRight")){e.preventDefault();if(R.log[R.log.length-1].ok)flashId=q.id;next()}
+ else if(!R.done&&e.key.toLowerCase()==="h"&&!R.hint){R.hint=true;R.usedHint=true;render()}});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["board","backlog","reports","profile"].includes(h)&&h!==view){view=h;drawer=null;render()}});
+/* ---------- Démarrage ---------- */
+window.claude?.hot?.snapshot?.(()=>({S,R,view,filt}));
+const boot=d=>{if(d&&d.S)S=d.S;if(d&&d.R)R=d.R;if(d&&d.view)view=d.view;if(d&&d.filt)filt=d.filt;const h=location.hash.slice(1);if(!(d&&d.view)&&["board","backlog","reports","profile"].includes(h))view=h;if((view==="play"||view==="review")&&!R)view="board";render();if(!S.seen)onboarding()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
