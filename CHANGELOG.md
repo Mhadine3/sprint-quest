@@ -1,5 +1,12 @@
 # Évolutions de Sprint Quest
 
+Équipe : Mouad, Younes et Salah.
+
+## V3.0.1 (6 décembre 2026)
+
+- Ajout des noms de l’équipe dans l’application et le README, adresse du site en ligne dans le README.
+
+
 ## V3 (1er décembre 2026) : version livrée
 
 Ajouts après analyse de notre V2 et comparaison avec d’autres approches pédagogiques :

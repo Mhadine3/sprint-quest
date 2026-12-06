@@ -4,10 +4,15 @@ Sprint Quest est une application web pour apprendre Scrum et l’agilité en jou
 
 Projet du module Méthodes Agiles, Bachelor 3, ECE Lyon 2026-2027 (The Learning Innovation Challenge).
 
+Équipe : Mouad, Younes et Salah.
+
+- Jouer en ligne : https://mhadine3.github.io/sprint-quest/
+- Code source : https://github.com/Mhadine3/sprint-quest
+
 ## Notice de lancement
 
 ### Jouer en ligne
-Ouvrir l’adresse GitHub Pages du dépôt (voir « Déployer sur GitHub Pages »). Aucun compte n’est nécessaire.
+Ouvrir https://mhadine3.github.io/sprint-quest/ . Aucun compte n’est nécessaire.
 
 ### Jouer en local, sans installation
 1. Télécharger ou décompresser le dossier.
