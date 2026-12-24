@@ -38,7 +38,7 @@ Corrections :
 
 ## V1
 
-Les versions V1 et V2 sont conservées dans le dossier `versions/` comme traces.
+Les versions V1 et V2 restent disponibles dans l’historique Git.
 
 
 - Serious game en 6 missions et 36 défis, trois jauges de conséquences, correction expliquée et sourcée, carnet de bord par notion.

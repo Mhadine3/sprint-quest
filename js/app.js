@@ -372,9 +372,8 @@ document.addEventListener("keydown",e=>{
  else if(!R.done&&e.key.toLowerCase()==="h"&&!R.hint){R.hint=true;R.usedHint=true;render()}});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(ROUTES.includes(h)&&h!==view){view=h;drawer=null;render()}});
 /* ---------- Démarrage ---------- */
-window.claude?.hot?.snapshot?.(()=>({S,R,view,filt}));
 const boot=d=>{if(d&&d.S)S=Object.assign(fresh(),d.S);if(d&&d.R)R=d.R;if(d&&d.view)view=d.view;if(d&&d.filt)filt=d.filt;const h=location.hash.slice(1);if(!(d&&d.view)&&ROUTES.includes(h))view=h;render();if(!S.seen)onboarding()};
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+boot({});
 /* Hors ligne : service worker, uniquement une fois déployé en HTTPS */
-try{if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }

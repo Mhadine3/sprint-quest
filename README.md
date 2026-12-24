@@ -85,7 +85,6 @@ icon.svg                icône
 .nojekyll               désactive Jekyll sur GitHub Pages
 .github/workflows/      déploiement automatique (optionnel)
 CHANGELOG.md            évolutions V1, V2, V3
-versions/               copies des versions V1 et V2
 ```
 
 Les contenus pédagogiques sont tous dans `js/data.js` : on peut corriger une question ou en ajouter une sans toucher au moteur.
